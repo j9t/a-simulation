@@ -2,7 +2,7 @@
 
 [![Test status](https://github.com/j9t/the-simulation/workflows/Tests/badge.svg)](https://github.com/j9t/the-simulation/actions) <!-- [![GitHub Sponsors](https://badgen.net/static/Support/Open%20Source/cyan)](https://github.com/sponsors/j9t) --> [![Releases limited in December—consider supporting the maintainer](https://badgen.net/static/Releases%20limited%20in%20December/Maintainer%20is%20underfunded/red)](https://github.com/sponsors/j9t)
 
-[**The Simulation**](https://j9t.github.io/the-simulation/) is a sandbox about well-being. People on a grid need resources, and they can be resources to each other. You decide how far they care, how much they hoard, and how readily they use others, and see what that does to their well-being.
+[**The Simulation**](https://j9t.github.io/the-simulation/) is a sandbox about well-being. People on a grid need resources, and they can be resources to each other. The Simulation allows deciding how far they care, how much they hoard, and how readily they use others, to test what that does to their well-being.
 
 It’s a thought experiment, not evidence: The assumptions largely determine the results, which is why you can change most of them (see [“Assumptions and Limits”](#assumptions-and-limits)).
 
