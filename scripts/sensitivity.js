@@ -15,7 +15,7 @@ const worlds = {
   'No care, exploitation': only('careSelf'),
   'No care, no exploitation': { ...only('careSelf'), exploitation: 0, variation: 0 },
   'Family and friends': only('careFamily'),
-  'Everyone': only('careEveryone')
+  'Everyone': { ...only('careEveryone'), careThinning: 0 }
 };
 
 const noRewards = { weightConnection: 0, weightEmpathy: 0 };

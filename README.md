@@ -64,28 +64,30 @@ Contacts are the exception: With one contact every 20 weeks on average, they sta
 
 | Assumption changed | No care, exploitation | No care, no exploitation | Family and friends | Everyone |
 | --- | --- | --- | --- | --- |
-| Defaults | 51 (582) | 70 (608) | 53 (591) | 87 (554) |
-| Working with and helping others doesn’t add well-being | 51 (582) | 70 (608) | 51 (591) | 76 (554) |
-| Well-being of others doesn’t matter | 51 (582) | 70 (608) | 52 (591) | 80 (554) |
-| Neither of the two | 51 (582) | 70 (608) | 51 (591) | 71 (554) |
-| No cooperation | 51 (582) | 70 (608) | 51 (581) | 76 (582) |
-| Cooperation requires mutual care | 51 (582) | 70 (608) | 53 (591) | 87 (554) |
-| Being used doesn’t cost well-being | 62 (582) | 70 (608) | 64 (591) | 87 (554) |
-| Strain reduces work completely | 48 (573) | 70 (608) | 50 (571) | 87 (554) |
-| Strain makes people work more | 51 (601) | 70 (608) | 53 (589) | 87 (554) |
-| People don’t remember being used | 56 (585) | 70 (608) | 59 (591) | 87 (554) |
-| People start equal, are equally able, and wealth has no returns | 51 (625) | 69 (600) | 53 (627) | 87 (597) |
-| No mutinies | 48 (594) | 70 (608) | 51 (591) | 87 (554) |
-| Individuals retaliate on their own | 59 (588) | 70 (608) | 61 (584) | 87 (554) |
-| Being used causes no strain | 62 (612) | 70 (608) | 63 (587) | 87 (554) |
-| Using others adds well-being (40) | 69 (582) | 70 (608) | 70 (591) | 87 (554) |
-| Wealth beyond a reserve adds no well-being | 44 (582) | 66 (608) | 46 (591) | 78 (554) |
-| Wealth beyond a reserve adds much well-being (40) | 71 (582) | 82 (608) | 72 (591) | 95 (554) |
-| Using others adds well-being, care and being used don’t matter | 79 (582) | 70 (608) | 78 (591) | 71 (554) |
+| Defaults | 51 (582) | 70 (608) | 53 (591) | 87 (544) |
+| Working with and helping others doesn’t add well-being | 51 (582) | 70 (608) | 51 (591) | 76 (544) |
+| Well-being of others doesn’t matter | 51 (582) | 70 (608) | 52 (591) | 80 (544) |
+| Neither of the two | 51 (582) | 70 (608) | 51 (591) | 71 (544) |
+| No cooperation | 51 (582) | 70 (608) | 51 (581) | 76 (595) |
+| Cooperation requires mutual care | 51 (582) | 70 (608) | 53 (591) | 87 (544) |
+| Being used doesn’t cost well-being | 62 (582) | 70 (608) | 64 (591) | 87 (544) |
+| Strain reduces work completely | 48 (573) | 70 (608) | 50 (571) | 87 (544) |
+| Strain makes people work more | 51 (601) | 70 (608) | 53 (589) | 87 (544) |
+| People don’t remember being used | 56 (585) | 70 (608) | 59 (591) | 87 (544) |
+| People start equal, are equally able, and wealth has no returns | 51 (625) | 69 (600) | 53 (627) | 87 (595) |
+| No mutinies | 48 (594) | 70 (608) | 51 (591) | 87 (544) |
+| Individuals retaliate on their own | 59 (588) | 70 (608) | 61 (584) | 87 (544) |
+| Being used causes no strain | 62 (612) | 70 (608) | 63 (587) | 87 (544) |
+| Using others adds well-being (40) | 69 (582) | 70 (608) | 70 (591) | 87 (544) |
+| Wealth beyond a reserve adds no well-being | 44 (582) | 66 (608) | 46 (591) | 79 (544) |
+| Wealth beyond a reserve adds much well-being (40) | 71 (582) | 82 (608) | 72 (591) | 95 (544) |
+| Using others adds well-being, care and being used don’t matter | 79 (582) | 70 (608) | 78 (591) | 71 (544) |
 
 * **That exploitation lowers well-being in a world without care** holds in most variants. It reverses when using others adds well-being while being used costs none.
 * **That caring about everyone beats not caring (without exploitation)** largely depends on assuming that connection and the well-being of others matter to people. Without both, little of the difference remains.
 * **That resistance helps** depends on its form: Worlds with exploitation do better when individuals retaliate on their own, and slightly better with mutinies than without. Remembering being used lowers well-being overall, as resentment and avoidance have a cost, too.
+
+In the “Everyone” world, as in the “Universal Care” preset, people care about everyone equally (_Thinning of care_ is 0%). In the default world, care gets weaker with distance.
 
 ### Configurable Assumptions
 
