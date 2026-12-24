@@ -1,0 +1,43 @@
+{
+  "author": "Jens Oliver Meiert",
+  "bugs": "https://github.com/j9t/the-simulation/issues",
+  "description": "Simulation of people who share, hoard, cooperate, and exploit, and of what that does to their well-being",
+  "devDependencies": {
+    "@alpinejs/csp": "^3.17.6",
+    "@eslint/js": "^10.0.1",
+    "@picocss/pico": "^2.1.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "html-minifier": "^5.6.1",
+    "vite": "^8.4.6"
+  },
+  "funding": "https://github.com/j9t/the-simulation?sponsor=1",
+  "homepage": "https://j9t.github.io/the-simulation/",
+  "keywords": [
+    "agent-based",
+    "cooperation",
+    "exploitation",
+    "inequality",
+    "simulation",
+    "society",
+    "well-being"
+  ],
+  "license": "MIT",
+  "name": "the-simulation",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/j9t/the-simulation.git"
+  },
+  "scripts": {
+    "assumptions": "node scripts/assumptions.js",
+    "build": "vite build --base /the-simulation/ && html-minifier --input-dir=site/build --output-dir=site/build --preset comprehensive --no-remove-attribute-quotes --no-remove-optional-tags",
+    "lint": "eslint .",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "sensitivity": "node scripts/sensitivity.js",
+    "serve": "vite",
+    "test": "node --test test/*.test.js",
+    "test:watch": "node --test --watch test/*.test.js"
+  },
+  "type": "module"
+}
