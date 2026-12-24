@@ -1,5 +1,5 @@
 import { charts, plan } from './charts.js';
-import { describeValue, groups, settings, VERSION } from './settings.js';
+import { describeTime, describeValue, groups, settings, VERSION } from './settings.js';
 
 // Repeats the light colors of `default.css`, as reports work on their own
 export const COLORS = {
@@ -146,7 +146,7 @@ export function createReport({ changes, date, image, url, values, world }) {
 </head>
 <body>
 <h1>The Simulation: Report</h1>
-<p>${formatNumber(final.step)} steps (about ${formatNumber(final.step / 5)} years), exported on ${date.toISOString().slice(0, 10)}. <a href="${escape(url)}">Replay this run from the start (same seed and settings).</a></p>
+<p>${formatNumber(final.step)} steps (${describeTime(final.step)}), exported on ${date.toISOString().slice(0, 10)}. <a href="${escape(url)}">Replay this run from the start (same seed and settings).</a></p>
 <p>This is a thought experiment, not evidence. The defaults are an estimate of the world today.</p>
 <p>Data: <a href="${toDataUrl('text/csv', toCsv(history))}" download="${file}.csv">results per step (CSV)</a>, <a href="${toDataUrl('application/json', JSON.stringify(data))}" download="${file}.json">everything (JSON)</a></p>
 <h2>Milestones</h2>

@@ -181,6 +181,13 @@ export function isActive({ requires }, values) {
   return isActive(settings.find(({ key }) => key === requires), values);
 }
 
+// Follows from a lifespan of 370 steps for about 74 years; a sense of scale, hence no dates
+export function describeTime(steps) {
+  const years = Math.floor(steps / 5);
+  if (!years) return 'less than a year';
+  return `about ${years.toLocaleString('en')} ${years === 1 ? 'year' : 'years'}`;
+}
+
 // “1 step,” but “2 steps”
 export function describeUnit(value, unit) {
   return value === 1 ? unit.replace(/^( \w+)s$/, '$1') : unit;

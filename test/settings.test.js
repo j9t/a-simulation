@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert';
-import { defaults, fromHash, isActive, presets, sanitize, settings, toHash, VERSION } from '../site/lib/settings.js';
+import { defaults, describeTime, fromHash, isActive, presets, sanitize, settings, toHash, VERSION } from '../site/lib/settings.js';
 
 describe('Settings', () => {
   test('Have unique keys and valid defaults', () => {
@@ -57,5 +57,11 @@ describe('Links', () => {
   test('Report the version they were made with', () => {
     assert.strictEqual(fromHash('#v=99').version, 99);
     assert.strictEqual(fromHash('').version, VERSION);
+  });
+});
+
+describe('Time', () => {
+  test('Turns steps into rough years', () => {
+    assert.deepStrictEqual([0, 4, 5, 90, 6000].map(describeTime), ['less than a year', 'less than a year', 'about 1 year', 'about 18 years', 'about 1,200 years']);
   });
 });

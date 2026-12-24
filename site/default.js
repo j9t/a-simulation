@@ -2,7 +2,7 @@ import Alpine from '@alpinejs/csp';
 import { charts, read } from './lib/charts.js';
 import { blendMap, drawChart, drawMap } from './lib/draw.js';
 import { createReport, nameFile, toCsv } from './lib/report.js';
-import { defaults, describeUnit, fromHash, groups, isActive, presets, reaches, sanitize, settings, toHash, VERSION } from './lib/settings.js';
+import { defaults, describeTime, describeUnit, fromHash, groups, isActive, presets, reaches, sanitize, settings, toHash, VERSION } from './lib/settings.js';
 import { Simulation } from './lib/simulation.js';
 
 const STEPS_WORTH_COMPARING = 50;
@@ -289,6 +289,10 @@ const simulation = () => ({
 
   on(type, method) {
     return { [`data-x-on:${type}`]: () => this[method]() };
+  },
+
+  get time() {
+    return describeTime(this.step);
   },
 
   get noteCharts() {
