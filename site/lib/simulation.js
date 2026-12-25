@@ -132,6 +132,7 @@ export class Simulation {
       strain: 0,
       grudges: new Map(),
       connection: 0,
+      parentId: null,
       power: 0,
       reasons: { access: 0, connection: 0, used: 0, comparison: 0, empathy: 0, power: 0, resentment: 0, wealth: 0 },
       ties: new Set(),
@@ -154,6 +155,11 @@ export class Simulation {
   tie(a, b) {
     a.ties.add(b.id);
     b.ties.add(a.id);
+  }
+
+  // Siblings and the grandparent of a person’s future child
+  relatives(parent) {
+    return [...parent.ties].map((id) => this.ids.get(id)).filter(({ id, parentId }) => parentId === parent.id || id === parent.parentId);
   }
 
   near(person, range) {
@@ -206,7 +212,8 @@ export class Simulation {
   // What a person wants to have, from a sensible reserve to a complete hoard, and beyond if wants rise with wealth
   goal(person) {
     const { birthCost, birthSaving, hoardSize, need, risingWants } = this.settings;
-    const savings = birthSaving && this.isFertile(person) ? birthCost : 0;
+    // Includes what people use up before they can have a child
+    const savings = birthSaving && this.isFertile(person) ? birthCost + need : 0;
     return this.reserve() + savings + (need * hoardSize + person.stock * risingWants / 100) * person.hoarding;
   }
 
@@ -288,7 +295,9 @@ export class Simulation {
   interact(person) {
     const { settings } = this;
     let other;
-    if (this.chance(settings.distantContact)) {
+    if (person.ties.size && this.chance(settings.closeContact)) {
+      other = this.ids.get(this.pick([...person.ties]));
+    } else if (this.chance(settings.distantContact)) {
       other = this.pick(this.people);
       if (other === person) return;
     } else {
@@ -477,6 +486,7 @@ export class Simulation {
     this.cells[person.y * this.size + person.x] = null;
     this.ids.delete(person.id);
     this.people.splice(this.people.indexOf(person), 1);
+    person.cause = cause;
     this.deaths[cause]++;
     this.counts.died++;
   }
@@ -494,14 +504,16 @@ export class Simulation {
     const index = this.pick(free);
     const shift = this.chance(mutation) ? (this.random() < 0.5 ? -1 : 1) : 0;
     parent.stock -= birthCost;
+    const family = [parent, ...this.relatives(parent)];
     const child = this.addPerson(index % size, Math.floor(index / size), {
       age: 0,
       exploitation: this.vary(parent.exploitation, mutation / 100),
       hoarding: this.vary(parent.hoarding, mutation / 100),
+      parentId: parent.id,
       reach: clamp(parent.reach + shift, 0, reaches.length - 1),
       stock: birthCost
     });
-    this.tie(parent, child);
+    for (const relative of family) this.tie(relative, child);
     this.counts.born++;
     return child;
   }
@@ -537,6 +549,12 @@ export class Simulation {
     return clamp(2 * weighted / (stocks.length * sum) - (stocks.length + 1) / stocks.length) * 100;
   }
 
+  // The average well-being of the tenth of people who are least well
+  worstOff() {
+    const lowest = this.people.map(({ wellbeing }) => wellbeing).sort((a, b) => a - b).slice(0, Math.ceil(this.people.length / 10));
+    return lowest.length ? lowest.reduce((a, b) => a + b, 0) / lowest.length : 0;
+  }
+
   record() {
     const { people } = this;
     const held = people.reduce((sum, { stock }) => sum + stock, 0);
@@ -544,6 +562,7 @@ export class Simulation {
       step: this.time,
       people: people.length,
       wellbeing: people.length ? people.reduce((sum, { wellbeing }) => sum + wellbeing, 0) / people.length : 0,
+      worstOff: this.worstOff(),
       inequality: this.inequality(),
       land: this.land.reduce((a, b) => a + b, 0),
       held,

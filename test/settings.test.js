@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert';
-import { defaults, describeTime, fromHash, isActive, presets, sanitize, settings, toHash, VERSION } from '../site/lib/settings.js';
+import { defaults, describeTime, fromHash, isActive, leanings, presets, sanitize, settings, toHash, VERSION } from '../site/lib/settings.js';
 
 describe('Settings', () => {
   test('Have unique keys and valid defaults', () => {
@@ -21,6 +21,15 @@ describe('Settings', () => {
     const size = settings.find(({ key }) => key === 'mutinySize');
     assert.strictEqual(isActive(size, defaults), true);
     assert.strictEqual(isActive(size, { ...defaults, remembering: false }), false);
+  });
+});
+
+describe('Leanings', () => {
+  test('Belong to settings that exist, and are fear, love, or either', () => {
+    for (const [key, leaning] of Object.entries(leanings)) {
+      assert.ok(key in defaults, key);
+      assert.match(leaning, /^(Fear|Love|Fear or love)$/, key);
+    }
   });
 });
 

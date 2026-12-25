@@ -1,8 +1,11 @@
 import { exec } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { before, describe, test } from 'node:test';
+import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert';
 import { promisify } from 'node:util';
+import { chromium } from 'playwright-core';
+import { preview } from 'vite';
+import { VERSION } from '../site/lib/settings.js';
 
 describe('Build', () => {
   let html;
@@ -53,5 +56,161 @@ describe('Build', () => {
 
   test('Points assets to the GitHub Pages path', () => {
     assert.match(html, /\/the-simulation\/assets\//);
+  });
+
+  // Uses the installed Chrome, so that no browser needs to be downloaded
+  describe('Page', () => {
+    const problems = [];
+    let browser;
+    let page;
+    let server;
+
+    before(async () => {
+      server = await preview({ base: '/the-simulation/', logLevel: 'silent', preview: { port: 0 } });
+      browser = await chromium.launch({ channel: 'chrome' });
+      // With reduced motion, the simulation starts paused
+      page = await browser.newPage({ reducedMotion: 'reduce' });
+      page.setDefaultTimeout(10_000);
+      page.on('pageerror', (err) => problems.push(err.message));
+      // Includes violations of the Content Security Policy
+      page.on('console', (message) => {
+        if (message.type() === 'error') problems.push(message.text());
+      });
+      await page.goto(`${server.resolvedUrls.local[0]}#v=${VERSION}&seed=7&births=0`);
+    }, { timeout: 60_000 });
+
+    after(async () => {
+      await browser?.close();
+      await server?.close();
+    });
+
+    const waitForStep = (min, max = Infinity) => page.waitForFunction(([from, to]) => {
+      const step = Number(document.querySelector('.status span').textContent);
+      return step >= from && step <= to;
+    }, [min, max]);
+
+    test('Restores settings from a link', async () => {
+      assert.strictEqual(await page.locator('#seed').inputValue(), '7');
+      assert.strictEqual(await page.locator('#births').isChecked(), false);
+      assert.strictEqual(await page.locator('#deathAge').isChecked(), true);
+    });
+
+    test('Marks settings that come down to fear or love, also for screen readers', async () => {
+      const readHints = (key) => page.locator(`#${key}`).evaluate((element) => element.getAttribute('aria-describedby').split(' ').map((id) => document.getElementById(id).textContent).join(' '));
+      assert.match(await readHints('generosity'), /^Love /);
+      assert.match(await readHints('hoarding'), /^Fear How/);
+      assert.match(await readHints('mutiny'), /^Fear or love /);
+      assert.strictEqual(await page.locator('.leaning:visible', { hasText: 'Fear' }).count() > 0, true);
+      assert.strictEqual(await page.locator('#regrowth-leaning').isVisible(), false);
+    });
+
+    test('Shows the version of the model in the heading', async () => {
+      assert.strictEqual(await page.locator('h1').innerText(), `A Simulation Model ${VERSION}, Beta`);
+    });
+
+    test('Expands and collapses all groups of settings', async () => {
+      const countOpen = () => page.locator('.settings details[open]').count();
+      const all = await page.locator('.settings details').count();
+      await page.getByRole('button', { name: 'Expand all' }).click();
+      assert.strictEqual(await countOpen(), all);
+      // Follows groups that are opened or closed one by one
+      await page.locator('.settings summary').first().click();
+      await page.getByRole('button', { name: 'Expand all' }).click();
+      await page.getByRole('button', { name: 'Collapse all' }).click();
+      assert.strictEqual(await countOpen(), 0);
+      await page.getByRole('button', { name: 'Expand all' }).waitFor();
+    });
+
+    test('Steps, plays, and pauses', async () => {
+      await page.getByRole('button', { name: 'Step', exact: true }).click();
+      await waitForStep(1, 1);
+      await page.getByRole('button', { name: 'Play', exact: true }).click();
+      await waitForStep(6);
+      await page.getByRole('button', { name: 'Pause', exact: true }).click();
+    });
+
+    test('Shows births and deaths with the population', async () => {
+      const legend = await page.locator('figure', { hasText: 'Population' }).locator('.legend').innerText();
+      assert.match(legend.replace(/\s+/g, ' '), /^\d+ people [\d.]+ births per step [\d.]+ deaths per step$/);
+    });
+
+    test('Exports a report of the run', async () => {
+      const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download report (HTML)' }).click()]);
+      assert.match(download.suggestedFilename(), /^a-simulation-7-step-\d+\.html$/);
+      assert.match(readFileSync(await download.path(), 'utf8'), /<img src="data:image\/png/);
+    });
+
+    test('Applies a changed setting to the run and the link', async () => {
+      await page.locator('#preset').selectOption('universal');
+      await waitForStep(0, 0);
+      await page.waitForFunction(() => window.location.hash.includes('careEveryone=99'));
+      assert.match(new URL(page.url()).hash, /seed=7/);
+    });
+
+    test('Keeps text on buttons readable in all states (WCAG 1.4.3)', async () => {
+      // Reads colors through a canvas, as they come in different formats
+      const measure = (button) => button.evaluate((element) => {
+        const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        const flatten = (...colors) => {
+          for (const color of colors) {
+            context.fillStyle = color;
+            context.fillRect(0, 0, 1, 1);
+          }
+          const [red, green, blue] = [...context.getImageData(0, 0, 1, 1).data].map((value) => value / 255).map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+          return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+        };
+        const { backgroundColor, color } = getComputedStyle(element);
+        const canvas = getComputedStyle(document.documentElement).backgroundColor;
+        const [dark, light] = [flatten(canvas, backgroundColor), flatten(canvas, backgroundColor, color)].sort((a, b) => a - b);
+        return (light + 0.05) / (dark + 0.05);
+      });
+      for (const colorScheme of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme });
+        for (const button of await page.locator('.controls button:visible').all()) {
+          const name = `${await button.textContent()} (${colorScheme})`;
+          for (const [state, enter] of Object.entries({ rest: () => page.mouse.move(0, 0), hover: () => button.hover(), focus: () => button.focus() })) {
+            await enter();
+            await button.evaluate((element) => Promise.all(element.getAnimations().map(({ finished }) => finished)));
+            const contrast = await measure(button);
+            assert.ok(contrast >= 4.5, `${name}, ${state}: ${contrast.toFixed(2)}`);
+          }
+        }
+      }
+      await page.emulateMedia({ colorScheme: 'light' });
+    });
+
+    test('Tells when a device can’t keep up', async () => {
+      const slow = await browser.newPage({ reducedMotion: 'reduce' });
+      await slow.goto(`${server.resolvedUrls.local[0]}#size=96&population=1000`);
+      const session = await slow.context().newCDPSession(slow);
+      await session.send('Emulation.setCPUThrottlingRate', { rate: 10 });
+      await slow.locator('.speed input').fill('120');
+      await slow.getByRole('button', { name: 'Play', exact: true }).click();
+      await slow.getByText('Your device can’t keep up').waitFor({ timeout: 20_000 });
+      await slow.close();
+    });
+
+    test('Pauses to show a person, and keeps them after their death', async () => {
+      await page.getByRole('button', { name: 'Restart', exact: true }).click();
+      await page.getByRole('button', { name: 'Play', exact: true }).click();
+      await page.getByRole('button', { name: 'Select a random person' }).click();
+      const play = page.getByRole('button', { name: 'Play', exact: true });
+      await play.waitFor();
+      const panel = page.locator('.person');
+      assert.match(await panel.innerText(), /Circle of care:/);
+      assert.doesNotMatch(await panel.innerText(), /Died of/);
+      await page.getByLabel('Speed', { exact: true }).fill('120');
+      await play.click();
+      await panel.getByText(/^Died of (old age|hunger) after (about \d+ years?|less than a year)\.$/).waitFor();
+      assert.match(await panel.innerText(), /Circle of care:/);
+      assert.match(await page.locator('[role=status].hidden').textContent(), /^Died of/);
+      await page.getByRole('button', { name: 'Clear selection' }).click();
+      assert.doesNotMatch(await panel.innerText(), /Died of/);
+      await page.getByRole('button', { name: 'Pause', exact: true }).click();
+    });
+
+    test('Causes no errors', () => {
+      assert.deepStrictEqual(problems, []);
+    });
   });
 });

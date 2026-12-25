@@ -2,7 +2,7 @@ import Alpine from '@alpinejs/csp';
 import { charts, read } from './lib/charts.js';
 import { blendMap, drawChart, drawMap } from './lib/draw.js';
 import { createReport, nameFile, toCsv } from './lib/report.js';
-import { defaults, describeTime, describeUnit, fromHash, groups, isActive, presets, reaches, sanitize, settings, toHash, VERSION } from './lib/settings.js';
+import { causes, defaults, describeTime, describeUnit, fromHash, groups, isActive, leanings, presets, reaches, sanitize, settings, toHash, VERSION } from './lib/settings.js';
 import { Simulation } from './lib/simulation.js';
 
 const STEPS_WORTH_COMPARING = 50;
@@ -10,6 +10,8 @@ const MILLISECONDS_PER_FRAME = 12;
 // Together with blending, this keeps every spot of the map below three flashes per second (WCAG 2.3.1), at any speed
 const MILLISECONDS_PER_MAP = 200;
 const MILLISECONDS_BLENDING = 60;
+// How long the simulation needs to be too slow, or fast enough again, before the notice changes
+const MILLISECONDS_BEHIND = 2000;
 const SECONDS_LINES = 0.8;
 const MAX_LINES = 120;
 
@@ -54,10 +56,13 @@ let changes = [];
 const simulation = () => ({
   altered: false,
   announcement: '',
+  behind: false,
   charts,
   copied: false,
+  expanded: false,
   groups: groups.map((group) => ({ ...group, settings: settings.filter((setting) => setting.group === group.key) })),
   hovered: null,
+  leanings,
   notice: '',
   person: null,
   presets,
@@ -68,6 +73,7 @@ const simulation = () => ({
   speed: 20,
   step: 0,
   values: { ...defaults },
+  version: VERSION,
   versionLink: VERSION,
   view: 'wellbeing',
 
@@ -108,7 +114,7 @@ const simulation = () => ({
 
   bindChoice: {
     'data-x-bind:aria-describedby'() {
-      return `${this.setting.key}-hint`;
+      return `${this.setting.key}-leaning ${this.setting.key}-hint`;
     },
     'data-x-bind:disabled'() {
       return !isActive(this.setting, this.values);
@@ -130,6 +136,9 @@ const simulation = () => ({
   bindGroup: {
     'data-x-bind:open'() {
       return this.group.key === 'essentials' || this.group.key === 'care';
+    },
+    'data-x-on:toggle'() {
+      this.expanded = this.listGroups().every(({ open }) => open);
     }
   },
 
@@ -151,6 +160,12 @@ const simulation = () => ({
   bindLabel: {
     'data-x-bind:for'() {
       return this.setting.key;
+    }
+  },
+
+  bindLeaning: {
+    'data-x-bind:id'() {
+      return `${this.setting.key}-leaning`;
     }
   },
 
@@ -200,7 +215,7 @@ const simulation = () => ({
 
   bindNumber: {
     'data-x-bind:aria-describedby'() {
-      return `${this.setting.key}-hint`;
+      return `${this.setting.key}-leaning ${this.setting.key}-hint`;
     },
     'data-x-bind:disabled'() {
       return !isActive(this.setting, this.values);
@@ -267,7 +282,7 @@ const simulation = () => ({
 
   bindToggle: {
     'data-x-bind:aria-describedby'() {
-      return `${this.setting.key}-hint`;
+      return `${this.setting.key}-leaning ${this.setting.key}-hint`;
     },
     'data-x-bind:checked'() {
       return this.values[this.setting.key];
@@ -296,7 +311,7 @@ const simulation = () => ({
   },
 
   get noteCharts() {
-    const parts = ['Point at a chart, or use the slider, to read past values. Interactions and resistance are averages of 10 steps.'];
+    const parts = ['Point at a chart, or use the slider, to read past values. Births, deaths, interactions, and resistance are averages of 10 steps.'];
     if (this.hovered !== null) parts.unshift(`Showing step ${formatNumber(this.hovered)}.`);
     return parts.join(' ');
   },
@@ -386,6 +401,15 @@ const simulation = () => ({
     this.apply(defaults);
   },
 
+  listGroups() {
+    return [...document.querySelectorAll('.settings details')];
+  },
+
+  toggleGroups() {
+    const open = !this.expanded;
+    for (const group of this.listGroups()) group.open = open;
+  },
+
   toggle() {
     this.running = !this.running;
     batches = [];
@@ -402,11 +426,14 @@ const simulation = () => ({
     this.select(world.people[Math.floor(Math.random() * world.people.length)] ?? null);
   },
 
-  // Announced once, as the details keep changing while the simulation runs
+  // Pauses, as people would otherwise often die before one can read about them
   select(person) {
+    const isPausing = Boolean(person) && this.running;
     selected = person;
-    this.refresh();
-    this.announcement = this.person ? `Selected: ${this.person.summary}` : 'Selection cleared';
+    if (isPausing) this.toggle();
+    else this.refresh();
+    // Announced once, as the details keep changing while the simulation runs
+    this.announcement = this.person ? `${isPausing ? 'Paused. ' : ''}Selected: ${this.person.summary}` : 'Selection cleared';
   },
 
   deselect() {
@@ -473,7 +500,7 @@ const simulation = () => ({
     const map = document.createElement('canvas');
     // Unlike the map on the page, shows all interactions of the current step, even while running
     const current = this.showInteractions ? [{ interactions: world.interactions, strength: 1 }] : [];
-    drawMap(map, document.getElementById('map').clientWidth, world, { batches: current, selected, view: this.view });
+    drawMap(map, document.getElementById('map').clientWidth, world, { batches: current, selected: selected?.cause ? null : selected, view: this.view });
     const image = map.toDataURL('image/png');
     const report = createReport({ changes, date: new Date(), image, url: this.createUrl(initial), values: initial, world });
     this.save(report, 'text/html', 'html');
@@ -483,11 +510,13 @@ const simulation = () => ({
     let last = performance.now();
     let due = 0;
     let drawn = -Infinity;
+    let turning = 0;
     const frame = (now) => {
       // Skips time spent in background tabs
       const speed = Number(this.speed);
       due = Math.min(due + (now - last) / 1000 * speed, speed);
-      const strength = 1 - Math.exp((last - now) / MILLISECONDS_BLENDING);
+      const passed = now - last;
+      const strength = 1 - Math.exp(-passed / MILLISECONDS_BLENDING);
       last = now;
       if (!this.running) due = 0;
       const start = performance.now();
@@ -497,7 +526,11 @@ const simulation = () => ({
         due--;
         stepped = true;
       }
-      if (stepped) this.refresh();
+      const isBehind = due >= 1 && world.people.length > 0;
+      // Limited per frame, so that returning from a background tab doesn’t count
+      turning = isBehind === this.behind ? 0 : turning + Math.min(passed, 100);
+      if (turning >= MILLISECONDS_BEHIND) this.behind = isBehind;
+      if (stepped || turning >= MILLISECONDS_BEHIND) this.refresh();
       const map = document.getElementById('map');
       if (isMapOutdated && map.clientWidth && now - drawn >= MILLISECONDS_PER_MAP) {
         this.drawScene();
@@ -510,21 +543,22 @@ const simulation = () => ({
   },
 
   drawScene() {
-    drawMap(scene, document.getElementById('map').clientWidth, world, { batches: this.collectLines(), selected, view: this.view });
+    drawMap(scene, document.getElementById('map').clientWidth, world, { batches: this.collectLines(), selected: selected?.cause ? null : selected, view: this.view });
     isMapOutdated = false;
   },
 
   refresh() {
-    if (selected && !world.ids.has(selected.id)) selected = null;
     this.step = world.time;
     this.notice = this.describeNotice();
+    const isKnownDead = Boolean(this.person?.death);
     this.person = this.describePerson();
+    if (this.person?.death && !isKnownDead) this.announcement = this.person.death;
     this.rows = world.summarize().map(({ name, ...numbers }) => ({
       name,
       ...Object.fromEntries(Object.entries(numbers).map(([key, value]) => [key, formatOptional(value)]))
     }));
     const index = this.hovered ?? world.history.length - 1;
-    this.readings = Object.fromEntries(charts.flatMap(({ series }) => series).map((entry) => [entry.key, formatReading(read(world.history, index, entry), entry)]));
+    this.readings = Object.fromEntries(charts.flatMap(({ counts = [], series }) => [...series, ...counts]).map((entry) => [entry.key, formatReading(read(world.history, index, entry), entry)]));
     isMapOutdated = true;
     document.querySelectorAll('figure canvas').forEach((canvas, i) => drawChart(canvas, charts[i], world.history, previous, this.hovered));
   },
@@ -532,15 +566,17 @@ const simulation = () => ({
   describeNotice() {
     const parts = [];
     if (!world.people.length) parts.push('Everyone died. Change something, and restart.');
+    if (this.behind) parts.push('Your device can’t keep up with this speed and world, so the simulation runs as fast as it can.');
     if (this.altered) parts.push('You changed settings during this run. Restart to see what your link shows.');
-    if (this.versionLink !== VERSION) parts.push('This link was made with a different version of the simulation, so results may differ.');
+    if (this.versionLink !== VERSION) parts.push(`This link was made with model ${this.versionLink}, so results may differ.`);
     return parts.join(' ');
   },
 
   describePerson() {
     if (!selected) return null;
-    const { age, exploitation, grudges, hoarding, wellbeing, reach, reasons, stock, ties } = selected;
+    const { age, cause, exploitation, grudges, hoarding, wellbeing, reach, reasons, stock, ties } = selected;
     return {
+      death: cause ? `Died of ${causes[cause].toLowerCase()} after ${describeTime(age)}.` : '',
       summary: `Well-being ${formatNumber(wellbeing)}, ${formatNumber(age)} steps old, with ${formatNumber(stock)} resources and ${formatNumber(ties.size)} family and friends. Circle of care: ${reaches[reach].name.toLowerCase()}. Readiness to exploit ${formatNumber(exploitation * 100)}%, saving and hoarding ${formatNumber(hoarding * 100)}%. People resented: ${formatNumber(grudges.size)}.`,
       reasons: [
         { label: 'Baseline', value: formatNumber(world.settings.baseline) },

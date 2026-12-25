@@ -3,9 +3,9 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width">
-		<title>The Simulation (Beta) · What happens to well-being when people share, hoard, and exploit?</title>
+		<title>A Simulation (Beta) · What happens to well-being when people share, hoard, and exploit?</title>
 		<meta name="twitter:card" content="summary">
-		<meta property="og:title" content="The Simulation (Beta)">
+		<meta property="og:title" content="A Simulation (Beta)">
 		<meta property="og:description" name="description" content="Set how far people care, how much they hoard, and how readily they use each other, and see what that does to their well-being.">
 		<meta property="og:url" content="https://j9t.github.io/the-simulation/">
 		<meta property="og:image" content="https://j9t.github.io/the-simulation/logo.png">
@@ -15,7 +15,7 @@
 	</head>
 	<body data-x-data="simulation">
 		<header>
-			<h1>The Simulation (Beta)</h1>
+			<h1>A Simulation <small data-x-text="'Model ' + version + ', Beta'">Beta</small></h1>
 			<p>People need resources, and they can be resources to each other. Decide how far they care, and simulate how well they do.</p>
 		</header>
 		<main>
@@ -51,9 +51,10 @@
 				</div>
 				<section class="person" aria-labelledby="person">
 					<h2 id="person">One Person</h2>
-					<p data-x-show="!person">Select someone on the map (with the mouse or arrow keys) to see who they care about, and why they’re doing the way they are.</p>
+					<p data-x-show="!person">Select someone on the map (with the mouse or arrow keys) to pause, and to see who they care about, and why they’re doing the way they are.</p>
 					<template data-x-if="person">
 						<div>
+							<p data-x-show="person.death"><strong data-x-text="person.death"></strong> This is how they were doing at the end:</p>
 							<p data-x-text="person.summary"></p>
 							<dl>
 								<template data-x-for="reason in person.reasons">
@@ -63,7 +64,7 @@
 									</div>
 								</template>
 							</dl>
-							<p><small>The map dims people outside their circle of care.</small></p>
+							<p data-x-show="!person.death"><small>The map dims people outside their circle of care.</small></p>
 						</div>
 					</template>
 					<div class="controls">
@@ -80,6 +81,9 @@
 						<ul class="legend">
 							<template data-x-for="series in chart.series">
 								<li><span class="key" data-x-bind="bindKey"></span><strong data-x-text="readings[series.key]"></strong> <span data-x-text="series.label"></span></li>
+							</template>
+							<template data-x-for="count in chart.counts">
+								<li><strong data-x-text="readings[count.key]"></strong> <span data-x-text="count.label"></span></li>
 							</template>
 						</ul>
 						<canvas data-x-bind="bindChart"></canvas>
@@ -133,6 +137,7 @@
 				<div class="controls">
 					<button type="button" data-x-bind="on('click', 'copyLink')" data-x-text="copied ? 'Copied' : 'Copy link'">Copy link</button>
 					<button type="button" class="secondary" data-x-bind="on('click', 'resetAll')">Reset all</button>
+					<button type="button" class="secondary" data-x-bind="on('click', 'toggleGroups')" data-x-text="expanded ? 'Collapse all' : 'Expand all'">Expand all</button>
 				</div>
 				<p><small>The address of this page always contains your settings, so you can also bookmark it.</small></p>
 				<template data-x-for="group in groups">
@@ -142,7 +147,10 @@
 						<template data-x-for="setting in group.settings">
 							<div class="setting">
 								<div class="heading">
-									<label data-x-bind="bindLabel" data-x-text="setting.label"></label>
+									<div class="name">
+										<label data-x-bind="bindLabel" data-x-text="setting.label"></label>
+										<span class="leaning" data-x-show="leanings[setting.key]" data-x-bind="bindLeaning" data-x-text="leanings[setting.key]"></span>
+									</div>
 									<button type="button" class="reset" data-x-show="values[setting.key] !== setting.value" data-x-bind="bindReset">Reset</button>
 									<output data-x-show="setting.type === 'number' &amp;&amp; !setting.field" data-x-text="format(setting)"></output>
 									<template data-x-if="setting.type === 'boolean'">
@@ -167,23 +175,22 @@
 			</section>
 			<div class="about">
 				<section aria-labelledby="how">
-					<h2 id="how">How It Works</h2>
+					<h2 id="how">How the Simulation Works</h2>
 					<p>A step stands for about 10 weeks. In each, land regrows, and people move, gather, meet, use up resources, and their well-being changes. Some die, and some have children.</p>
 					<p>What happens when two people meet depends on <strong>care</strong>. Everyone has a circle of care that reaches from no one else to everyone. Inside their circle, people share surplus with those in need and gather together. Outside of it, they ignore others—or use them: They take what the other person worked for, which costs that person resources and causes strain.</p>
 					<p>Being used has <strong>consequences</strong>. People resent those who used them, and avoid them. When enough people nearby resent the same person enough, they revolt.</p>
 					<p>Well-being starts from a baseline. Resources, working with and helping others, and the well-being of people one cares about raise it. Being used, resentment, and having less than others lower it. Select a person to see their account.</p>
 				</section>
 				<section aria-labelledby="assumptions">
-					<h2 id="assumptions">What It Assumes</h2>
-					<p><strong>This is a thought experiment, not evidence.</strong> Research supports some of the rules, disputes others, and is silent on the rest. The defaults are an estimate of the world today. The Simulation can show what follows from assumptions, not whether they’re true.</p>
-					<p>Some results depend on few assumptions. For example, a world of care does better than one of mere indifference mostly because connection and the well-being of others are assumed to matter to people. Set <i>Working with and helping others</i> and <i>Well-being of others</i> to 0, and little of the advantage remains.</p>
-					<p>If a result matters to you, check whether it holds with different settings and seeds.</p>
-					<p><a href="https://github.com/j9t/the-simulation#assumptions-and-limits">See all assumptions, what they’re based on, and what’s missing.</a></p>
+					<h2 id="assumptions">Assumptions</h2>
+					<p><strong>This is a thought experiment, not evidence.</strong> Research supports some of the rules, disputes others, and is silent on the rest. The defaults are an estimate of the world today. The simulation can show what follows from assumptions, not whether they’re true.</p>
+					<p>What you see follows from these assumptions, including those about what well-being consists of. If a result matters to you, check whether it holds with different settings and seeds.</p>
+					<p><a href="https://github.com/j9t/the-simulation#assumptions-and-limits">Read more about the assumptions.</a></p>
 				</section>
 			</div>
 		</main>
 		<footer>
-			<p>Runs in your browser (<a href="https://github.com/j9t/the-simulation">source</a>, <a href="./THIRD-PARTY-NOTICES.txt">third-party licenses</a>). A project by <a href="https://meiert.com/">Jens Oliver Meiert</a>. <a href="https://github.com/j9t/the-simulation/issues/">Please report issues.</a></p>
+			<p>Runs in your browser (<a href="https://github.com/j9t/the-simulation">source</a>, <a href="./THIRD-PARTY-NOTICES.txt">third-party licenses</a>). A project by <a href="https://meiert.com/">Jens Oliver Meiert</a> (<a href="https://github.com/j9t/the-simulation/blob/main/LICENSE.txt">license</a>). <a href="https://github.com/j9t/the-simulation/issues/">Please report issues.</a></p>
 		</footer>
 	</body>
 </html>

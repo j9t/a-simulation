@@ -1,11 +1,11 @@
-// Shows how much results depend on assumptions: Each row changes some, and compares worlds that differ only in care and exploitation
+// Shows how much results depend on assumptions: Each row changes some, and compares worlds that differ only in care and exploitation. For checking the model only: These are results, and don’t belong in the documentation.
 import { once } from 'node:events';
 import { availableParallelism } from 'node:os';
 import { isMainThread, parentPort, Worker } from 'node:worker_threads';
 import { defaults, reaches } from '../site/lib/settings.js';
 import { Simulation } from '../site/lib/simulation.js';
 
-const SEEDS = [11, 12, 13, 14];
+const SEEDS = [11, 12, 13, 14, 15, 16, 17, 18];
 const STEPS = 600;
 const STEPS_AVERAGED = 100;
 
@@ -25,6 +25,7 @@ const variants = {
   'Working with and helping others doesn’t add well-being': { weightConnection: 0 },
   'Well-being of others doesn’t matter': { weightEmpathy: 0 },
   'Neither of the two': noRewards,
+  'People meet family and friends only by chance': { closeContact: 0 },
   'No cooperation': { cooperation: false },
   'Cooperation requires mutual care': { mutual: true },
   'Being used doesn’t cost well-being': { weightUsed: 0 },
@@ -44,17 +45,19 @@ const variants = {
 };
 
 function measure([variant, world]) {
-  let wellbeing = 0;
+  const wellbeing = [];
   let people = 0;
   for (const seed of SEEDS) {
     // Without mutation, so that worlds keep their circles of care
     const simulation = new Simulation({ ...defaults, mutation: 0, ...worlds[world], ...variants[variant], seed });
     for (let i = 0; i < STEPS; i++) simulation.step();
     const { history } = simulation;
-    wellbeing += history.slice(-STEPS_AVERAGED).reduce((sum, entry) => sum + entry.wellbeing, 0) / STEPS_AVERAGED / SEEDS.length;
+    wellbeing.push(history.slice(-STEPS_AVERAGED).reduce((sum, entry) => sum + entry.wellbeing, 0) / STEPS_AVERAGED);
     people += history.at(-1).people / SEEDS.length;
   }
-  return `${wellbeing.toFixed(0)} (${people.toFixed(0)})`;
+  const mean = wellbeing.reduce((a, b) => a + b, 0) / SEEDS.length;
+  const variance = wellbeing.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (SEEDS.length - 1);
+  return `${mean.toFixed(1)} ± ${Math.sqrt(variance / SEEDS.length).toFixed(1)} (${people.toFixed(0)})`;
 }
 
 if (isMainThread) {
@@ -71,11 +74,11 @@ if (isMainThread) {
     }
     await worker.terminate();
   }));
-  console.log(`| Assumption changed | ${Object.keys(worlds).join(' | ')} |`);
-  console.log(`| --- |${' --- |'.repeat(Object.keys(worlds).length)}`);
-  for (const variant of Object.keys(variants)) {
-    console.log(`| ${variant} | ${Object.keys(worlds).map((world) => results.get([variant, world].join())).join(' | ')} |`);
-  }
+  console.log([
+    `| Assumption changed | ${Object.keys(worlds).join(' | ')} |`,
+    `| --- |${' --- |'.repeat(Object.keys(worlds).length)}`,
+    ...Object.keys(variants).map((variant) => `| ${variant} | ${Object.keys(worlds).map((world) => results.get([variant, world].join())).join(' | ')} |`)
+  ].join('\n'));
 } else {
   parentPort.on('message', (job) => parentPort.postMessage(measure(job)));
 }

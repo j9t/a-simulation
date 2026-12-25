@@ -1,5 +1,5 @@
 import { charts, plan } from './charts.js';
-import { describeTime, describeValue, groups, settings, VERSION } from './settings.js';
+import { causes, describeTime, describeValue, groups, leanings, settings, VERSION } from './settings.js';
 
 // Repeats the light colors of `default.css`, as reports work on their own
 export const COLORS = {
@@ -17,6 +17,7 @@ export const COLORS = {
 const RESULTS = {
   people: 'People',
   wellbeing: 'Average well-being',
+  worstOff: 'Average well-being of the worst-off tenth',
   inequality: 'Inequality (Gini index)',
   land: 'Resources on the land',
   held: 'Resources held by people',
@@ -27,7 +28,7 @@ const TOTALS = {
   shared: 'Shared',
   cooperated: 'Cooperated',
   exploited: 'Exploited',
-  avoided: 'Avoided',
+  avoided: 'Encounters avoided (resentment)',
   mutinies: 'Mutinies',
   born: 'Births',
   died: 'Deaths'
@@ -112,7 +113,7 @@ ${text(`Step ${last.toLocaleString('en')}`, width, bottom + 16, ' text-anchor="e
 </svg>`;
 }
 
-export const nameFile = ({ history, settings: { seed } }) => `the-simulation-${seed}-step-${history.at(-1).step}`;
+export const nameFile = ({ history, settings: { seed } }) => `a-simulation-${seed}-step-${history.at(-1).step}`;
 
 // `values` are the settings at the start of the run, and `changes` those made since
 export function createReport({ changes, date, image, url, values, world }) {
@@ -141,11 +142,11 @@ export function createReport({ changes, date, image, url, values, world }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>The Simulation: Report for Seed ${values.seed}, Step ${final.step}</title>
+<title>A Simulation: Report for Seed ${values.seed}, Step ${final.step}</title>
 <style>${STYLE}</style>
 </head>
 <body>
-<h1>The Simulation: Report</h1>
+<h1>A Simulation: Report</h1>
 <p>${formatNumber(final.step)} steps (${describeTime(final.step)}), exported on ${date.toISOString().slice(0, 10)}. <a href="${escape(url)}">Replay this run from the start (same seed and settings).</a></p>
 <p>This is a thought experiment, not evidence. The defaults are an estimate of the world today.</p>
 <p>Data: <a href="${toDataUrl('text/csv', toCsv(history))}" download="${file}.csv">results per step (CSV)</a>, <a href="${toDataUrl('application/json', JSON.stringify(data))}" download="${file}.json">everything (JSON)</a></p>
@@ -154,7 +155,7 @@ ${toTable(['What happened', 'Step', 'Value'], milestones.map(({ label, step, val
 <h2>Results</h2>
 ${toTable(['Measure', 'At the start', `At export (step ${formatNumber(final.step)})`], Object.entries(RESULTS).map(([key, label]) => [label, formatNumber(first[key]), formatNumber(final[key])]))}
 ${toTable(['Event', 'Total'], Object.entries(TOTALS).map(([key, label]) => [label, formatNumber(totals[key])]))}
-${toTable(['Cause of death', 'Total'], Object.entries({ hunger: 'Hunger', age: 'Old age', strain: 'Exhaustion', despair: 'Despair' }).map(([key, label]) => [label, formatNumber(deaths[key])]))}
+${toTable(['Cause of death', 'Total'], Object.entries(causes).map(([key, label]) => [label, formatNumber(deaths[key])]))}
 <h3>By Reach of Care, at Export</h3>
 ${toTable(['Care reaches', 'People', 'Well-being', 'Resources', 'Strain', 'Resentment'], reaches.map(({ name, people, wellbeing, stock, strain, resentment }) => [name, ...[people, wellbeing, stock, strain, resentment].map(formatNumber)]))}
 <h2>Charts</h2>
@@ -168,12 +169,12 @@ ${charts.map((chart) => {
 <img src="${image}" alt="Map of the world, with land and people">
 <h2>Settings at the Start</h2>
 ${groups.map((group) => `<h3>${escape(group.name.replace('death', 'Death'))}</h3>
-${toTable(['Setting', 'Value', 'Default'], settings.filter((setting) => setting.group === group.key).map((setting) => [setting.label, describeValue(setting, values[setting.key]), describeValue(setting)]))}`).join('\n')}
+${toTable(['Setting', 'Value', 'Default', 'Fear or love'], settings.filter((setting) => setting.group === group.key).map((setting) => [setting.label, describeValue(setting, values[setting.key]), describeValue(setting), leanings[setting.key] ?? '']))}`).join('\n')}
 ${changes.length ? `<h2>Changes During the Run</h2>
 <p>The link applies the settings from the start of the run, and hence doesn’t include these changes.</p>
 ${toTable(['Setting', 'Step', 'From', 'To'], changes.map(({ from, key, step, to }) => [labels[key].label, formatNumber(step), describeValue(labels[key], from), describeValue(labels[key], to)]))}` : ''}
 <footer>
-<p>Made with <a href="https://j9t.github.io/the-simulation/">The Simulation</a>. A project by <a href="https://meiert.com/">Jens Oliver Meiert</a>.</p>
+<p>Made with <a href="https://j9t.github.io/the-simulation/">A Simulation</a>. A project by <a href="https://meiert.com/">Jens Oliver Meiert</a>.</p>
 </footer>
 </body>
 </html>`;

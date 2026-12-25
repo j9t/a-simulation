@@ -1,8 +1,23 @@
 const SMOOTHING = 10;
 
+// `counts` only appear as numbers, as their lines would be too low to read
 export const charts = [
-  { title: 'Average well-being', max: 100, series: [{ key: 'wellbeing', label: 'of 100', color: 'ink' }] },
-  { title: 'Population', series: [{ key: 'people', label: 'people', color: 'ink' }] },
+  {
+    title: 'Well-being',
+    max: 100,
+    series: [
+      { key: 'wellbeing', label: 'of 100 on average', color: 'ink' },
+      { key: 'worstOff', label: 'for the worst-off tenth', color: 'ink', dashed: true }
+    ]
+  },
+  {
+    title: 'Population',
+    series: [{ key: 'people', label: 'people', color: 'ink' }],
+    counts: [
+      { key: 'born', label: 'births per step', smooth: true },
+      { key: 'died', label: 'deaths per step', smooth: true }
+    ]
+  },
   {
     title: 'Interactions per step',
     series: [
@@ -14,7 +29,7 @@ export const charts = [
   {
     title: 'Resistance per step',
     series: [
-      { key: 'avoided', label: 'avoided', color: 'avoided', smooth: true },
+      { key: 'avoided', label: 'encounters avoided (resentment)', color: 'avoided', smooth: true },
       { key: 'mutinies', label: 'mutinies', color: 'mutinies', smooth: true }
     ]
   },

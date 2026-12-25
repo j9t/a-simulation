@@ -82,6 +82,24 @@ describe('Care reach', () => {
   });
 });
 
+describe('Contact', () => {
+  test('Includes family and friends anywhere, to the set extent', () => {
+    for (const [closeContact, expected] of [[100, 1], [0, 0]]) {
+      const { a, b, simulation } = pair({ closeContact }, { reach: 1, stock: 100 }, { stock: 2 });
+      simulation.place(b, 40, 40);
+      simulation.tie(a, b);
+      simulation.step();
+      assert.strictEqual(simulation.history.at(-1).shared, expected);
+    }
+  });
+
+  test('Falls back to people nearby without family and friends', () => {
+    const { simulation } = pair({ closeContact: 100 }, { reach: 5, stock: 100 }, { stock: 2 });
+    simulation.step();
+    assert.strictEqual(simulation.history.at(-1).shared, 1);
+  });
+});
+
 describe('Exploitation', () => {
   test('Moves resources and strains the person used', () => {
     const { a, b, simulation } = pair({}, { exploitation: 1, stock: 5 }, { stock: 9 });
@@ -240,6 +258,20 @@ describe('Well-being', () => {
   });
 });
 
+describe('Worst-off tenth', () => {
+  test('Averages the people with the lowest well-being', () => {
+    const simulation = new Simulation({ ...defaults, population: 20 });
+    simulation.people.forEach((person, i) => {
+      person.wellbeing = i < 2 ? 10 + i * 10 : 90;
+    });
+    simulation.record();
+    assert.strictEqual(simulation.history.at(-1).worstOff, 15);
+    simulation.people.length = 0;
+    simulation.record();
+    assert.strictEqual(simulation.history.at(-1).worstOff, 0);
+  });
+});
+
 describe('Comparison', () => {
   const values = { contactRate: 0, need: 0.1, weightComparison: 20 };
   const compare = (stock, change = {}, other = {}) => {
@@ -299,10 +331,17 @@ describe('Life', () => {
   });
 
   test('Makes fertile people save for a child only if set to', () => {
-    for (const [values, age, expected] of [[{}, 100, defaults.birthCost], [{}, 0, 0], [{}, 300, 0], [{ birthSaving: false }, 100, 0], [{ births: false }, 100, 0]]) {
+    for (const [values, age, expected] of [[{}, 100, defaults.birthCost + defaults.need], [{}, 0, 0], [{}, 300, 0], [{ birthSaving: false }, 100, 0], [{ births: false }, 100, 0]]) {
       const { a, simulation } = pair({ births: true, ...values }, { age });
       assert.strictEqual(simulation.goal(a) - simulation.reserve(), expected, JSON.stringify({ values, age }));
     }
+  });
+
+  test('Lets people who save for a child afford one after using up what they need', () => {
+    const { a, simulation } = pair({ births: true }, { age: 100 });
+    a.stock = simulation.goal(a);
+    simulation.consume(a);
+    assert.ok(a.stock >= simulation.reserve() + simulation.settings.birthCost);
   });
 
   test('Begins with childhood, in which people work only if set to', () => {
@@ -330,6 +369,19 @@ describe('Life', () => {
     assert.strictEqual(child.reach, 4);
     assert.strictEqual(child.stock, defaults.birthCost);
     assert.strictEqual(parent.stock, 200 - defaults.birthCost);
+  });
+
+  test('Ties children to siblings and their grandparent, but not to friends of the family', () => {
+    const { a, b: friend, simulation } = pair({}, { stock: 500 }, { stock: 500 });
+    simulation.tie(a, friend);
+    simulation.step();
+    const child = simulation.giveBirth(a);
+    const sibling = simulation.giveBirth(a);
+    child.stock = 500;
+    const grandchild = simulation.giveBirth(child);
+    assert.deepStrictEqual(sibling.ties, new Set([a.id, child.id]));
+    assert.deepStrictEqual(grandchild.ties, new Set([child.id, a.id]));
+    assert.ok(child.ties.has(sibling.id) && a.ties.has(grandchild.id));
   });
 });
 

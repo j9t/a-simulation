@@ -44,6 +44,12 @@ describe('Report', () => {
     assert.match(html, /<img src="data:image\/png/);
   });
 
+  test('Marks settings that come down to fear or love', () => {
+    const html = report();
+    assert.match(html, /<th scope="row">Generosity<\/th><td>50%<\/td><td>50%<\/td><td>Love<\/td>/);
+    assert.match(html, /<th scope="row">Regrowth<\/th><td>2\.5%<\/td><td>2\.5%<\/td><td><\/td>/);
+  });
+
   test('Contains the complete data', () => {
     const html = report();
     assert.strictEqual(decode(html, 'text/csv'), toCsv(world.history));
@@ -56,7 +62,7 @@ describe('Report', () => {
   test('Names the step of the export, in the report and in its files', () => {
     const html = report();
     assert.match(html, /At export \(step 60\)/);
-    for (const [, name] of html.matchAll(/download="([^"]+)"/g)) assert.match(name, /^the-simulation-1-step-60[.-]/);
+    for (const [, name] of html.matchAll(/download="([^"]+)"/g)) assert.match(name, /^a-simulation-1-step-60[.-]/);
   });
 
   test('Works on its own, without scripts and external files', () => {

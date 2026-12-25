@@ -1,11 +1,30 @@
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import assert from 'node:assert';
-import { updateReadme } from '../scripts/assumptions.js';
+import { compareUse, countChildren, updateReadme as updateAssumptions } from '../scripts/assumptions.js';
+import { updateReadme as updateCalibration } from '../scripts/calibration.js';
+import { defaults, presets } from '../site/lib/settings.js';
 
 describe('README', () => {
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+
   test('Documents the assumptions behind all current settings', () => {
-    const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
-    assert.ok(updateReadme(readme) === readme, 'Outdated: Run `npm run assumptions`');
+    assert.ok(updateAssumptions(readme) === readme, 'Outdated: Run `npm run assumptions`');
+  });
+
+  test('Rests the birth settings on the figures it cites', () => {
+    const children = countChildren(defaults);
+    assert.ok(Math.abs(children - 2.25) < 0.1, `${children} children for every two people`);
+    const drop = 1 - countChildren({ ...defaults, fill: 0 }) / children;
+    assert.ok(Math.abs(drop - 0.37) < 0.02, `births fall by ${drop}`);
+  });
+
+  test('States how scarce land is in “Scarcity”', () => {
+    const { values } = presets.find(({ key }) => key === 'scarcity');
+    assert.ok(readme.includes(`In “Scarcity,” people need about ${compareUse({ ...defaults, ...values })}% of what the land can regrow at the start, compared with about ${compareUse(defaults)}% in the world today`));
+  });
+
+  test('Compares belongings at the start with the world', () => {
+    assert.ok(updateCalibration(readme) === readme, 'Outdated: Run `npm run calibration`');
   });
 });
