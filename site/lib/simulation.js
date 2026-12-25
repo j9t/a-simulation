@@ -1,3 +1,4 @@
+import { pickMilestones } from './milestones.js';
 import { createRandom } from './random.js';
 import { reaches } from './settings.js';
 
@@ -25,6 +26,7 @@ export class Simulation {
     this.deaths = { hunger: 0, age: 0, strain: 0, despair: 0 };
     this.interactions = [];
     this.history = [];
+    this.landmarks = [];
     this.totals = { ...COUNTS };
     this.createLand();
     this.createPeople();
@@ -591,9 +593,15 @@ export class Simulation {
     if (this.history.length > HISTORY_MAX) this.thinHistory();
   }
 
+  // The history with the original entries of milestones, which can otherwise get lost when steps are combined
+  remember() {
+    return [...this.landmarks, ...this.history].sort((a, b) => a.step - b.step);
+  }
+
   // Combines older steps, so that long runs don’t use up memory: Counts become averages per step, and all else is as of the last step combined
   thinHistory() {
     const { history } = this;
+    this.landmarks = [...new Set(pickMilestones(this.remember()).map(({ entry }) => entry))];
     const end = this.time - HISTORY_RECENT;
     let span = 1;
     while (end / span > HISTORY_MAX / 2) span *= 2;

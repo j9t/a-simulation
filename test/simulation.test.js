@@ -1,5 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert';
+import { findMilestones } from '../site/lib/report.js';
 import { defaults } from '../site/lib/settings.js';
 import { HISTORY_MAX, Simulation } from '../site/lib/simulation.js';
 import { run } from './helpers/run.js';
@@ -62,10 +63,28 @@ describe('History', () => {
       assert.ok(Math.abs(covered - sum) < 1e-6, key);
     }
   });
+
+  test('Keeps milestones exact, even if they fall on steps that are combined later', () => {
+    const simulation = new Simulation({ ...defaults, population: 100, size: 24 });
+    const { people } = simulation;
+    const complete = [...simulation.history];
+    for (let i = 1; i <= HISTORY_MAX * 2; i++) {
+      simulation.time = i;
+      simulation.people = i === 501 ? people.slice(0, 40) : people;
+      simulation.counts = { avoided: 0, born: 0, cooperated: 0, died: 0, exploited: 0, mutinies: Number(i === 701 || i === 15001), shared: 0 };
+      for (const person of people) person.wellbeing = i === 901 ? 90 : 50;
+      simulation.record();
+      complete.push(simulation.history.at(-1));
+    }
+    assert.ok(simulation.history.length < HISTORY_MAX);
+    const milestones = findMilestones(simulation.remember());
+    assert.deepStrictEqual(milestones, findMilestones(complete));
+    for (const [label, step] of [['Population halved', 501], ['First mutiny', 701], ['Highest average well-being', 901]]) assert.strictEqual(milestones.find((milestone) => milestone.label === label)?.step, step, label);
+  });
 });
 
-describe('Borders', () => {
-  test('Lie exactly where belonging changes, for all sizes and divisions', () => {
+describe('Border', () => {
+  test('Lies exactly where belonging changes, for all sizes and divisions', () => {
     for (const size of [24, 48, 56, 96]) {
       for (const continents of [1, 2, 3, 4]) {
         const simulation = new Simulation({ ...defaults, continents, population: 2, size, ties: 0 });

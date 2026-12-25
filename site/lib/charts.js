@@ -85,7 +85,18 @@ export function plan({ max, series }, history, { bottom, previous, top, width })
     const stride = Math.max(1, Math.floor(findIndex(list, last) / width));
     for (const entry of series) {
       const points = [];
-      for (let i = 0; i < list.length && list[i].step <= last; i += stride) points.push([list[i].step, read(list, i, entry)]);
+      for (let i = 0; i < list.length; i += stride) {
+        const { step } = list[i];
+        const value = read(list, i, entry);
+        if (step <= last) {
+          points.push([step, value]);
+          continue;
+        }
+        // Cuts off the line at the end of the axis
+        const [stepBefore, valueBefore] = points.at(-1);
+        if (stepBefore < last) points.push([last, valueBefore + (value - valueBefore) * (last - stepBefore) / (step - stepBefore)]);
+        break;
+      }
       lines.push({ entry, isPrevious, points });
     }
   }

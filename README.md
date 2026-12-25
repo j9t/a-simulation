@@ -310,7 +310,7 @@ In “Scarcity,” people need about 136% of what the land can regrow at the sta
 * **Export:** _Download report (HTML)_ saves one file that contains everything: milestones (like the first mutiny, or when the population halved), results, charts as SVG, the map as PNG, all settings, changes made during the run, and the data as CSV and JSON. It works offline, and without the website. You can export at any time, also while the simulation is running. The report then shows the step of the export, and links to a replay from the start.
 * **Lines on the map** show who interacts with whom. While the simulation runs, they fade in and out, and only a sample is shown if there are many (but always all mutinies). When paused, the map shows all interactions of the current step.
 * **Borders on the map** show continents (solid lines) and nations (dashed lines), but not regions, which are quarters of nations. By default, people belong to where they were born, not to where they are. _Show borders_ hides the lines.
-* **Long runs:** After 20,000 steps, older steps are combined in charts and exports, to limit memory use. Totals stay exact. If single steps take very long, the simulation pauses once, and _Play_ continues it.
+* **Long runs:** After 20,000 steps, older steps are combined in charts and exports, to limit memory use. Totals and milestones stay exact, and `steps` in the data tells how many steps a row covers. If single steps take very long, the simulation pauses once, and _Play_ continues it.
 * **Individuals:** Select someone on the map to see who they care about, and what affects their well-being. This pauses the simulation; _Play_ follows them until they die, and shows what they died of.
 
 ### Accessibility
