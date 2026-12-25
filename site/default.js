@@ -13,7 +13,7 @@ const MILLISECONDS_BLENDING = 60;
 // How long the simulation needs to be too slow, or fast enough again, before the notice changes
 const MILLISECONDS_BEHIND = 2000;
 // When this many steps in a row each take longer than this, the simulation pauses, as the page would hardly respond
-const MILLISECONDS_PER_STEP = 250;
+const MILLISECONDS_PER_STEP = 150;
 const STEPS_TOO_SLOW = 3;
 const SECONDS_LINES = 0.8;
 const MAX_LINES = 120;
