@@ -7,6 +7,8 @@ const LINES = {
   mutinies: { color: '#eba9c8', dash: [], width: 2 },
   shared: { color: '#74bfae', dash: [1.5, 4] }
 };
+// default.css repeats these for the key, too
+const BORDER = '#c3cbcf';
 const OPACITY_LINES = 0.75;
 const LAND_LOW = [32, 38, 42];
 const LAND_HIGH = [52, 98, 62];
@@ -50,7 +52,7 @@ export function blendMap(canvas, scene, strength) {
   context.drawImage(scene, 0, 0);
 }
 
-export function drawMap(scene, width, simulation, { batches, selected, view }) {
+export function drawMap(scene, width, simulation, { batches, selected, showBorders, view }) {
   const { context } = prepare(scene, width, width);
   const { land, people, size } = simulation;
   const cell = width / size;
@@ -61,6 +63,19 @@ export function drawMap(scene, width, simulation, { batches, selected, view }) {
     const t = Math.min(1, land[i] / full);
     context.fillStyle = `rgb(${mix(LAND_LOW, LAND_HIGH, t)})`;
     context.fillRect((i % size) * cell, Math.floor(i / size) * cell, cell + 0.5, cell + 0.5);
+  }
+  if (showBorders) {
+    context.strokeStyle = BORDER;
+    for (const { at, isContinent } of simulation.borders()) {
+      context.lineWidth = isContinent ? 2 : 1;
+      context.setLineDash(isContinent ? [] : [3, 5]);
+      context.beginPath();
+      context.moveTo(at * cell, 0);
+      context.lineTo(at * cell, width);
+      context.moveTo(0, at * cell);
+      context.lineTo(width, at * cell);
+      context.stroke();
+    }
   }
   for (const { interactions, strength } of batches) {
     context.globalAlpha = OPACITY_LINES * strength;

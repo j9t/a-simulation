@@ -42,7 +42,7 @@ export const settings = [
   number('essentials', 'exploitation', 'Readiness to exploit', 30, 0, 100, 1, '%', 'How readily people, on average, use those they don’t care about. How often that happens also depends on how far they care, whom they meet, and what they want.', starts),
   number('essentials', 'hoarding', 'Saving and hoarding', 30, 0, 100, 1, '%', 'How much people, on average, want to keep beyond a sensible reserve, from nothing (0%) through savings to a complete hoard (100%).', starts),
   number('essentials', 'regrowth', 'Regrowth', 2.5, 0, 20, 0.5, '%', 'How much of its limit the land can regrow per step.'),
-  number('essentials', 'growth', 'Growth of the limit', 5, 0, 50, 1, '%', 'How much more the land can hold every 100 steps, compared with the start.'),
+  number('essentials', 'growth', 'Growth of the limit', 5, 0, 50, 1, '%', 'How much the limit of regrowth rises every 100 steps, compared with the start.'),
   number('essentials', 'seed', 'Seed', 1, 1, 999999, 1, '', 'The number all chance derives from. The same seed and settings always lead to the same run.', { ...starts, field: true }),
 
   number('care', 'careSelf', 'No one else', 10, 0, 100, 1, '', 'Care only about themselves.', starts),
@@ -58,7 +58,7 @@ export const settings = [
   number('care', 'friendRange', 'Closeness of friends', 6, 1, 20, 1, ' cells', 'How far apart family and friends are, at most, at the start.', starts),
 
   number('land', 'size', 'Grid size', 48, 24, 96, 8, ' cells', 'Cells per side. Each cell holds resources and at most one person.', starts),
-  number('land', 'capacity', 'Resource limit', 10, 1, 50, 1, ' per cell', 'How much a cell can hold at the start, on average.', starts),
+  number('land', 'capacity', 'Resource limit', 10, 1, 50, 1, ' per cell', 'Up to how much a cell regrows at the start, on average.', starts),
   number('land', 'fill', 'Resources at the start', 60, 0, 100, 1, '%', 'How full the land is when the simulation begins.', starts),
   number('land', 'unevenness', 'Unevenness', 60, 0, 100, 1, '%', 'How much some places are richer than others.', starts),
   number('land', 'depletion', 'Harm from overuse', 50, 0, 100, 1, '%', 'How much slower empty land regrows than full land. At 100%, land that’s used up never recovers.'),

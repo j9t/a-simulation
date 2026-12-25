@@ -6,7 +6,7 @@ import { defaults, presets, reaches } from '../site/lib/settings.js';
 import { run } from './helpers/run.js';
 
 describe('Presets', () => {
-  test('Runs every preset with numbers that make sense', () => {
+  test('Lead to numbers that make sense', () => {
     for (const { name, values } of presets) {
       for (const entry of run(values, 300).history) {
         for (const [key, value] of Object.entries(entry)) assert.ok(Number.isFinite(value) && value >= 0, `${name}: ${key}`);

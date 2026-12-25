@@ -1,5 +1,5 @@
 import Alpine from '@alpinejs/csp';
-import { charts, read } from './lib/charts.js';
+import { charts, findIndex, read } from './lib/charts.js';
 import { blendMap, drawChart, drawMap } from './lib/draw.js';
 import { createReport, nameFile, toCsv } from './lib/report.js';
 import { causes, defaults, describeTime, describeUnit, fromHash, groups, isActive, leanings, presets, reaches, sanitize, settings, toHash, VERSION } from './lib/settings.js';
@@ -12,6 +12,9 @@ const MILLISECONDS_PER_MAP = 200;
 const MILLISECONDS_BLENDING = 60;
 // How long the simulation needs to be too slow, or fast enough again, before the notice changes
 const MILLISECONDS_BEHIND = 2000;
+// When this many steps in a row each take longer than this, the simulation pauses, as the page would hardly respond
+const MILLISECONDS_PER_STEP = 150;
+const STEPS_TOO_SLOW = 3;
 const SECONDS_LINES = 0.8;
 const MAX_LINES = 120;
 
@@ -46,6 +49,8 @@ let previous = null;
 let selected = null;
 let timerHash;
 let batches = [];
+let slowSteps = 0;
+let isSlowAccepted = false;
 const scene = document.createElement('canvas');
 let isMapOutdated = true;
 // For reports: the settings a run began with, and what changed since
@@ -64,11 +69,13 @@ const simulation = () => ({
   hovered: null,
   leanings,
   notice: '',
+  overloaded: false,
   person: null,
   presets,
   readings: {},
   rows: [],
   running: false,
+  showBorders: true,
   showInteractions: true,
   speed: 20,
   step: 0,
@@ -82,7 +89,7 @@ const simulation = () => ({
     window.addEventListener('hashchange', () => this.load());
     window.addEventListener('resize', () => this.refresh());
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.refresh());
-    for (const key of ['showInteractions', 'view']) this.$watch(key, () => this.refresh());
+    for (const key of ['showBorders', 'showInteractions', 'view']) this.$watch(key, () => this.refresh());
     const isMotionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.running = !isMotionReduced;
     this.showInteractions = !isMotionReduced;
@@ -105,9 +112,9 @@ const simulation = () => ({
       this.refresh();
     },
     'data-x-on:pointermove'(event) {
-      const last = Math.max(STEPS_WORTH_COMPARING, world.history.length - 1);
+      const last = Math.max(STEPS_WORTH_COMPARING, world.time);
       const step = Math.round(event.offsetX / event.target.clientWidth * last);
-      this.hovered = Math.max(0, Math.min(world.history.length - 1, step));
+      this.hovered = Math.max(0, Math.min(world.time, step));
       this.refresh();
     }
   },
@@ -311,7 +318,7 @@ const simulation = () => ({
   },
 
   get noteCharts() {
-    const parts = ['Point at a chart, or use the slider, to read past values. Births, deaths, interactions, and resistance are averages of 10 steps.'];
+    const parts = ['Point at a chart, or use the slider, to read past values. Births, deaths, interactions, and resistance are averages of 10 steps, or more for older steps of long runs.', 'Resources can exceed the limit of regrowth: What people hold has no limit, and what they leave behind without family and friends returns to the land in one place.'];
     if (this.hovered !== null) parts.unshift(`Showing step ${formatNumber(this.hovered)}.`);
     return parts.join(' ');
   },
@@ -388,8 +395,11 @@ const simulation = () => ({
     changes = [];
     selected = null;
     batches = [];
+    slowSteps = 0;
+    isSlowAccepted = false;
     this.altered = false;
     this.hovered = null;
+    this.overloaded = false;
     this.refresh();
   },
 
@@ -412,8 +422,19 @@ const simulation = () => ({
 
   toggle() {
     this.running = !this.running;
+    if (this.overloaded) isSlowAccepted = true;
+    this.overloaded = false;
     batches = [];
     this.refresh();
+  },
+
+  // Pauses once per run, so that people can still decide to go on
+  pauseIfTooSlow(duration) {
+    slowSteps = duration > MILLISECONDS_PER_STEP ? slowSteps + 1 : 0;
+    if (isSlowAccepted || slowSteps < STEPS_TOO_SLOW) return;
+    this.toggle();
+    this.behind = false;
+    this.overloaded = true;
   },
 
   stepOnce() {
@@ -500,7 +521,7 @@ const simulation = () => ({
     const map = document.createElement('canvas');
     // Unlike the map on the page, shows all interactions of the current step, even while running
     const current = this.showInteractions ? [{ interactions: world.interactions, strength: 1 }] : [];
-    drawMap(map, document.getElementById('map').clientWidth, world, { batches: current, selected: selected?.cause ? null : selected, view: this.view });
+    drawMap(map, document.getElementById('map').clientWidth, world, { batches: current, selected: selected?.cause ? null : selected, showBorders: this.showBorders, view: this.view });
     const image = map.toDataURL('image/png');
     const report = createReport({ changes, date: new Date(), image, url: this.createUrl(initial), values: initial, world });
     this.save(report, 'text/html', 'html');
@@ -521,12 +542,14 @@ const simulation = () => ({
       if (!this.running) due = 0;
       const start = performance.now();
       let stepped = false;
-      while (due >= 1 && world.people.length && performance.now() - start < MILLISECONDS_PER_FRAME) {
+      while (this.running && due >= 1 && world.people.length && performance.now() - start < MILLISECONDS_PER_FRAME) {
+        const begun = performance.now();
         this.advance();
+        this.pauseIfTooSlow(performance.now() - begun);
         due--;
         stepped = true;
       }
-      const isBehind = due >= 1 && world.people.length > 0;
+      const isBehind = this.running && due >= 1 && world.people.length > 0;
       // Limited per frame, so that returning from a background tab doesn’t count
       turning = isBehind === this.behind ? 0 : turning + Math.min(passed, 100);
       if (turning >= MILLISECONDS_BEHIND) this.behind = isBehind;
@@ -543,7 +566,7 @@ const simulation = () => ({
   },
 
   drawScene() {
-    drawMap(scene, document.getElementById('map').clientWidth, world, { batches: this.collectLines(), selected: selected?.cause ? null : selected, view: this.view });
+    drawMap(scene, document.getElementById('map').clientWidth, world, { batches: this.collectLines(), selected: selected?.cause ? null : selected, showBorders: this.showBorders, view: this.view });
     isMapOutdated = false;
   },
 
@@ -557,7 +580,7 @@ const simulation = () => ({
       name,
       ...Object.fromEntries(Object.entries(numbers).map(([key, value]) => [key, formatOptional(value)]))
     }));
-    const index = this.hovered ?? world.history.length - 1;
+    const index = findIndex(world.history, this.hovered ?? world.time);
     this.readings = Object.fromEntries(charts.flatMap(({ counts = [], series }) => [...series, ...counts]).map((entry) => [entry.key, formatReading(read(world.history, index, entry), entry)]));
     isMapOutdated = true;
     document.querySelectorAll('figure canvas').forEach((canvas, i) => drawChart(canvas, charts[i], world.history, previous, this.hovered));
@@ -566,6 +589,7 @@ const simulation = () => ({
   describeNotice() {
     const parts = [];
     if (!world.people.length) parts.push('Everyone died. Change something, and restart.');
+    if (this.overloaded) parts.push('Paused, as single steps take very long with this world on your device. Play to continue anyway, or restart with a smaller grid or fewer people.');
     if (this.behind) parts.push('Your device can’t keep up with this speed and world, so the simulation runs as fast as it can.');
     if (this.altered) parts.push('You changed settings during this run. Restart to see what your link shows.');
     if (this.versionLink !== VERSION) parts.push(`This link was made with model ${this.versionLink}, so results may differ.`);

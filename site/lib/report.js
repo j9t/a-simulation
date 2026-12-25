@@ -1,4 +1,5 @@
 import { charts, plan } from './charts.js';
+import { pickMilestones } from './milestones.js';
 import { causes, describeTime, describeValue, groups, leanings, settings, VERSION } from './settings.js';
 
 // Repeats the light colors of `default.css`, as reports work on their own
@@ -21,7 +22,7 @@ const RESULTS = {
   inequality: 'Inequality (Gini index)',
   land: 'Resources on the land',
   held: 'Resources held by people',
-  limit: 'Limit of the land'
+  limit: 'Limit of regrowth'
 };
 
 const TOTALS = {
@@ -58,33 +59,21 @@ ${rows.map((row) => `<tr>${cells(row)}</tr>`).join('\n')}
 </table>`;
 }
 
+// `steps` tells how many steps an entry covers, as counts are averages if there are several
+function toRows(history) {
+  return history.map(({ step, ...values }, i) => {
+    const row = { step, steps: i ? step - history[i - 1].step : 0, ...values };
+    return Object.fromEntries(Object.entries(row).map(([key, value]) => [key, round(value)]));
+  });
+}
+
 export function toCsv(history) {
-  const keys = Object.keys(history[0]);
-  return [keys.join(','), ...history.map((entry) => keys.map((key) => round(entry[key])).join(','))].join('\n');
+  const rows = toRows(history);
+  return [Object.keys(rows[0]).join(','), ...rows.map((row) => Object.values(row).join(','))].join('\n');
 }
 
 export function findMilestones(history) {
-  const milestones = [];
-  const add = (label, entry, key) => {
-    if (entry) milestones.push({ label, step: entry.step, ...(key && { value: round(entry[key]) }) });
-  };
-  const start = history[0].people;
-  // Well-being begins at the baseline for everyone, which says nothing about the run
-  const lived = history.filter(({ people, step }) => step > 0 && people > 0);
-  const pick = (entries, key, isBetter) => entries.reduce((best, entry) => !best || isBetter(entry[key], best[key]) ? entry : best, null);
-  const isHigher = (a, b) => a > b;
-  const isLower = (a, b) => a < b;
-  add('First mutiny', history.find(({ mutinies }) => mutinies > 0));
-  add('Population doubled', history.find(({ people }) => people >= start * 2), 'people');
-  add('Population halved', history.find(({ people }) => people <= start / 2), 'people');
-  add('Everyone had died', history.find(({ people }) => people === 0));
-  add('Largest population', pick(history, 'people', isHigher), 'people');
-  add('Smallest population', pick(history, 'people', isLower), 'people');
-  add('Highest average well-being', pick(lived, 'wellbeing', isHigher), 'wellbeing');
-  add('Lowest average well-being', pick(lived, 'wellbeing', isLower), 'wellbeing');
-  add('Highest inequality (Gini index)', pick(lived, 'inequality', isHigher), 'inequality');
-  add('Fewest resources on the land', pick(history, 'land', isLower), 'land');
-  return milestones.sort((a, b) => a.step - b.step);
+  return pickMilestones(history).map(({ entry, key, label }) => ({ label, step: entry.step, ...(key && { value: round(entry[key]) }) }));
 }
 
 export function chartToSvg(chart, history) {
@@ -117,12 +106,12 @@ export const nameFile = ({ history, settings: { seed } }) => `a-simulation-${see
 
 // `values` are the settings at the start of the run, and `changes` those made since
 export function createReport({ changes, date, image, url, values, world }) {
-  const { deaths, history } = world;
+  const { deaths, history, totals: counts } = world;
   const first = history[0];
   const final = history.at(-1);
-  const milestones = findMilestones(history);
+  const milestones = findMilestones(world.remember());
   const reaches = world.summarize();
-  const totals = Object.fromEntries(Object.keys(TOTALS).map((key) => [key, history.reduce((sum, entry) => sum + entry[key], 0)]));
+  const totals = Object.fromEntries(Object.keys(TOTALS).map((key) => [key, counts[key]]));
   const labels = Object.fromEntries(settings.map((setting) => [setting.key, setting]));
   const data = {
     version: VERSION,
@@ -134,7 +123,7 @@ export function createReport({ changes, date, image, url, values, world }) {
     totals,
     deaths,
     reaches,
-    history: history.map((entry) => Object.fromEntries(Object.entries(entry).map(([key, value]) => [key, round(value)])))
+    history: toRows(history)
   };
   const file = nameFile(world);
   return `<!DOCTYPE html>
@@ -149,8 +138,8 @@ export function createReport({ changes, date, image, url, values, world }) {
 <h1>A Simulation: Report</h1>
 <p>${formatNumber(final.step)} steps (${describeTime(final.step)}), exported on ${date.toISOString().slice(0, 10)}. <a href="${escape(url)}">Replay this run from the start (same seed and settings).</a></p>
 <p>This is a thought experiment, not evidence. The defaults are an estimate of the world today.</p>
-<p>Data: <a href="${toDataUrl('text/csv', toCsv(history))}" download="${file}.csv">results per step (CSV)</a>, <a href="${toDataUrl('application/json', JSON.stringify(data))}" download="${file}.json">everything (JSON)</a></p>
-<h2>Milestones</h2>
+<p>Data: <a href="${toDataUrl('text/csv', toCsv(history))}" download="${file}.csv">results (CSV)</a>, <a href="${toDataUrl('application/json', JSON.stringify(data))}" download="${file}.json">everything (JSON)</a></p>
+${history.length <= final.step ? '<p>As this was a long run, older steps are combined in the data and charts: Counts are averages per step, and all else is as of the last step combined. In the data, “steps” tells how many steps a row covers. Milestones and totals are exact.</p>\n' : ''}<h2>Milestones</h2>
 ${toTable(['What happened', 'Step', 'Value'], milestones.map(({ label, step, value }) => [label, formatNumber(step), value === undefined ? '' : formatNumber(value)]))}
 <h2>Results</h2>
 ${toTable(['Measure', 'At the start', `At export (step ${formatNumber(final.step)})`], Object.entries(RESULTS).map(([key, label]) => [label, formatNumber(first[key]), formatNumber(final[key])]))}
