@@ -24,8 +24,8 @@ describe('Build', () => {
 
   test('Keeps social markup readable for scrapers', () => {
     assert.match(html, /<head><meta /);
-    assert.match(html, /<meta property="og:url" content="https:\/\/j9t\.github\.io\/the-simulation\/">/);
-    assert.match(html, /<meta property="og:image" content="https:\/\/j9t\.github\.io\/the-simulation\/logo\.png">/);
+    assert.match(html, /<meta property="og:url" content="https:\/\/j9t\.github\.io\/a-simulation\/">/);
+    assert.match(html, /<meta property="og:image" content="https:\/\/j9t\.github\.io\/a-simulation\/logo\.png">/);
   });
 
   test('Keeps the Content Security Policy', () => {
@@ -55,7 +55,7 @@ describe('Build', () => {
   });
 
   test('Points assets to the GitHub Pages path', () => {
-    assert.match(html, /\/the-simulation\/assets\//);
+    assert.match(html, /\/a-simulation\/assets\//);
   });
 
   // Uses the installed Chrome, so that no browser needs to be downloaded
@@ -66,7 +66,7 @@ describe('Build', () => {
     let server;
 
     before(async () => {
-      server = await preview({ base: '/the-simulation/', logLevel: 'silent', preview: { port: 0 } });
+      server = await preview({ base: '/a-simulation/', logLevel: 'silent', preview: { port: 0 } });
       browser = await chromium.launch({ channel: 'chrome' });
       // With reduced motion, the simulation starts paused
       page = await browser.newPage({ reducedMotion: 'reduce' });

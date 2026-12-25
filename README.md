@@ -1,8 +1,8 @@
 # A Simulation (Beta)
 
-[![Test status](https://github.com/j9t/the-simulation/workflows/Tests/badge.svg)](https://github.com/j9t/the-simulation/actions) <!-- [![GitHub Sponsors](https://badgen.net/static/Support/Open%20Source/cyan)](https://github.com/sponsors/j9t) --> [![Releases limited in December—consider supporting the maintainer](https://badgen.net/static/Releases%20limited%20in%20December/Maintainer%20is%20underfunded/red)](https://github.com/sponsors/j9t)
+[![Test status](https://github.com/j9t/a-simulation/workflows/Tests/badge.svg)](https://github.com/j9t/a-simulation/actions) <!-- [![GitHub Sponsors](https://badgen.net/static/Support/Open%20Source/cyan)](https://github.com/sponsors/j9t) --> [![Releases limited in December—consider supporting the maintainer](https://badgen.net/static/Releases%20limited%20in%20December/Maintainer%20is%20underfunded/red)](https://github.com/sponsors/j9t)
 
-[**A Simulation**](https://j9t.github.io/the-simulation/) is a sociological–philosophical sandbox about well-being. People on a grid need resources, and they can be resources to each other. The simulation allows deciding how far they care, how much they hoard, and how readily they use others, to test what that does to their well-being.
+[**A Simulation**](https://j9t.github.io/a-simulation/) is a sociological–philosophical sandbox about well-being. People on a grid need resources, and they can be resources to each other. The simulation allows deciding how far they care, how much they hoard, and how readily they use others, to test what that does to their well-being.
 
 It’s a thought experiment, not evidence: The assumptions largely determine the results, which is why you can change most of them (see [“Assumptions and Limits”](#assumptions-and-limits)).
 
@@ -37,7 +37,7 @@ Well-being runs from 0 to 100, and covers more than mood: whether people have wh
 
 The simulation can show what follows from assumptions—not whether they’re true, or how people behave. Research supports the direction of some rules. The defaults are an estimate of the world today: Few of them are based on figures, and all of them can be changed.
 
-This section aims to list every assumption: those you can change, and those built into the rules. It leaves out what the simulation shows, as that only follows from these assumptions, and is for you to explore and judge. If you find one that’s missing, please [report it](https://github.com/j9t/the-simulation/issues).
+This section aims to list every assumption: those you can change, and those built into the rules. It leaves out what the simulation shows, as that only follows from these assumptions, and is for you to explore and judge. If you find one that’s missing, please [report it](https://github.com/j9t/a-simulation/issues).
 
 ### Time and Calibration
 
@@ -292,7 +292,7 @@ Well-being:
 
 ## Usage
 
-[Open the simulation](https://j9t.github.io/the-simulation/), pick a starting point under _Settings_, and change what you like. Every setting comes with an explanation.
+[Open the simulation](https://j9t.github.io/a-simulation/), pick a starting point under _Settings_, and change what you like. Every setting comes with an explanation.
 
 No starting point is pure: Even in worlds like “Universal Care” or “Everyone for Themselves,” about 1% of people care differently at the start, and _Mutation (change between generations)_ is 1% (instead of 10%), so that children differ less from their parents.
 
@@ -340,7 +340,7 @@ npm run sensitivity
 
 ## License
 
-A Simulation is available under the [Common Public Attribution License 1.0](https://github.com/j9t/the-simulation/blob/main/LICENSE.txt) (CPAL-1.0). In short, but not in place of the license:
+A Simulation is available under the [Common Public Attribution License 1.0](https://github.com/j9t/a-simulation/blob/main/LICENSE.txt) (CPAL-1.0). In short, but not in place of the license:
 
 * You can use, change, and share it, also commercially.
 * Versions you share or host for others must prominently show this at the start: “Based on A Simulation, copyright Jens Oliver Meiert” with a link to https://meiert.com/.

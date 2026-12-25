@@ -174,7 +174,7 @@ ${changes.length ? `<h2>Changes During the Run</h2>
 <p>The link applies the settings from the start of the run, and hence doesn’t include these changes.</p>
 ${toTable(['Setting', 'Step', 'From', 'To'], changes.map(({ from, key, step, to }) => [labels[key].label, formatNumber(step), describeValue(labels[key], from), describeValue(labels[key], to)]))}` : ''}
 <footer>
-<p>Made with <a href="https://j9t.github.io/the-simulation/">A Simulation</a>. A project by <a href="https://meiert.com/">Jens Oliver Meiert</a>.</p>
+<p>Made with <a href="https://j9t.github.io/a-simulation/">A Simulation</a>. A project by <a href="https://meiert.com/">Jens Oliver Meiert</a>.</p>
 </footer>
 </body>
 </html>`;
