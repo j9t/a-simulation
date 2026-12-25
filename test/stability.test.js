@@ -8,7 +8,7 @@ describe('Default world', () => {
   test('Sustains a population', async () => {
     await Promise.all([1, 2, 3, 4, 5].map(async (seed) => {
       const worker = new Worker(new URL('./helpers/worker.js', import.meta.url), { workerData: { steps: 1500, values: { seed } } });
-      const [count] = await once(worker, 'message');
+      const [{ count }] = await once(worker, 'message');
       assert.ok(count > 50, `Seed ${seed}: ${count} people`);
     }));
   });

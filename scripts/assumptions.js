@@ -43,14 +43,15 @@ const bases = {
   mutinyAt: `Plausible: Follows a model in which people rebel when grievance outweighs risk by enough (${sources.epstein}), simplified to grievance only.`,
   mutinyDeterrence: `Disputed: Punishment can sustain cooperation (${sources.fehr}), but can also hit those who cooperate, and then not help (${sources.herrmann}).`,
   weightAccess: `Supported: Emotional well-being rises with income (${sources.killingsworth}). Equating resources with income is a simplification.`,
-  weightWealth: `Disputed: For most people, emotional well-being keeps rising with income, but for an unhappy minority, it levels off (${sources.killingsworth}).`,
+  weightWealth: `Disputed: For most people, emotional well-being keeps rising with income, but for an unhappy minority, it levels off (${sources.killingsworth}). As this may reflect security and status, which the model covers through access and comparison, it’s off by default.`,
   hungerLimit: `Supported: Hunger strikers died after about 45 to 61 days without food ([Open University](https://www.open.edu/openlearn/course/view.php?id=12669)), which is less than a step.`,
   startInequality: `Calibrated: The richest tenth begins with about 75% of all belongings, and the poorer half with about 3%. Worldwide, it was 75% and 2% in 2025 (${sources.inequality}).`,
   fill: `Estimate: Humanity uses nature 80% faster than it regenerates (${sources.overshoot}), so the land isn’t full. How full it is, is a guess.`,
   lifespan: `Calibrated: Global life expectancy was about 73 years in 2024 (${sources.population}).`,
-  baseline: `Calibrated: Leads to an average well-being of 60 to 64 after 100 steps. Worldwide, people rated their lives at 5.9 of 10 in 2024 (${sources.gallup}). The scales aren’t the same.`,
+  baseline: `Calibrated: Leads to an average well-being of 61 to 64 after 100 steps. Worldwide, people rated their lives at 5.9 of 10 in 2024 (${sources.gallup}). The scales aren’t the same.`,
   weightConnection: `Supported: Spending on others makes people happier, but the effect is small (${sources.aknin}).`,
-  weightComparison: `Disputed: Higher earnings of neighbors go along with lower happiness (${sources.luttmer}), but later work also finds positive effects of close neighbors.`
+  weightComparison: `Disputed: Higher earnings of neighbors go along with lower happiness (${sources.luttmer}), but later work also finds positive effects of close neighbors.`,
+  comparisonCare: 'Plausible, but not checked against research: Wealth nearby is less of a threat if it’s shared.'
 };
 
 export function describeAssumptions() {

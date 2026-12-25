@@ -198,10 +198,16 @@ export class Simulation {
     return this.settings.need * this.settings.reserve;
   }
 
+  isFertile({ age }) {
+    const { adulthood, births, fertileUntil } = this.settings;
+    return births && age >= adulthood && age <= fertileUntil;
+  }
+
   // What a person wants to have, from a sensible reserve to a complete hoard, and beyond if wants rise with wealth
   goal(person) {
-    const { hoardSize, need, risingWants } = this.settings;
-    return this.reserve() + (need * hoardSize + person.stock * risingWants / 100) * person.hoarding;
+    const { birthCost, birthSaving, hoardSize, need, risingWants } = this.settings;
+    const savings = birthSaving && this.isFertile(person) ? birthCost : 0;
+    return this.reserve() + savings + (need * hoardSize + person.stock * risingWants / 100) * person.hoarding;
   }
 
   workload(person) {
@@ -392,11 +398,11 @@ export class Simulation {
   feel(person) {
     const { settings } = this;
     const near = this.near(person, settings.contactRange);
-    let richer = 0;
+    let envy = 0;
     let cared = 0;
     let mood = 0;
     for (const other of near) {
-      if (other.stock > person.stock) richer++;
+      if (other.stock > person.stock) envy += (1 - person.stock / other.stock) * (1 - this.care(other, person) * settings.comparisonCare / 100);
       const care = this.care(person, other);
       cared += care;
       mood += care * (other.wellbeing - 50) / 50;
@@ -408,7 +414,7 @@ export class Simulation {
       access: (access * 2 - 1) * settings.weightAccess,
       connection: person.connection * settings.weightConnection,
       used: -person.strain * settings.weightUsed,
-      comparison: near.length ? -richer / near.length * settings.weightComparison : 0,
+      comparison: near.length ? -envy / near.length * settings.weightComparison : 0,
       empathy: cared ? mood / cared * settings.weightEmpathy : 0,
       power: person.power * settings.weightPower,
       resentment: -clamp(resentment) * settings.weightResentment,
@@ -439,9 +445,7 @@ export class Simulation {
       return;
     }
     if (
-      settings.births &&
-      person.age >= settings.adulthood &&
-      person.age <= settings.fertileUntil &&
+      this.isFertile(person) &&
       person.stock >= this.reserve() + settings.birthCost &&
       (!settings.birthWell || person.wellbeing >= settings.birthWellAt) &&
       this.chance(settings.birthRate) &&

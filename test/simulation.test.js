@@ -240,6 +240,29 @@ describe('Well-being', () => {
   });
 });
 
+describe('Comparison', () => {
+  const values = { contactRate: 0, need: 0.1, weightComparison: 20 };
+  const compare = (stock, change = {}, other = {}) => {
+    const { a, simulation } = pair({ ...values, ...change }, { stock: 50 }, { stock, ...other });
+    simulation.step();
+    return -a.reasons.comparison;
+  };
+
+  test('Hurts more the larger the gap is, and not without one', () => {
+    assert.strictEqual(compare(40), 0);
+    assert.strictEqual(compare(50), 0);
+    assert.ok(compare(55) > 0 && compare(55) < compare(500));
+    assert.ok(compare(500) < values.weightComparison);
+  });
+
+  test('Hurts less if those who have more care, to the set extent', () => {
+    const [none, half, full] = [0, 50, 100].map((comparisonCare) => compare(500, { careThinning: 0, comparisonCare }, { reach: 5 }));
+    assert.strictEqual(none, compare(500, { comparisonCare: 100 }));
+    assert.ok(Math.abs(half - none / 2) < 1e-9);
+    assert.strictEqual(full, 0);
+  });
+});
+
 describe('Sharing', () => {
   test('Moves surplus to those in need, less so for hoarders', () => {
     const received = [0, 1].map((hoarding) => {
@@ -272,6 +295,13 @@ describe('Life', () => {
       const { simulation } = pair({ birthCaution: 0, birthRate: 100, births: true, fertileUntil: 200 }, { age, stock: 500 }, { age: 0 });
       simulation.step();
       assert.strictEqual(simulation.history.at(-1).born, expected);
+    }
+  });
+
+  test('Makes fertile people save for a child only if set to', () => {
+    for (const [values, age, expected] of [[{}, 100, defaults.birthCost], [{}, 0, 0], [{}, 300, 0], [{ birthSaving: false }, 100, 0], [{ births: false }, 100, 0]]) {
+      const { a, simulation } = pair({ births: true, ...values }, { age });
+      assert.strictEqual(simulation.goal(a) - simulation.reserve(), expected, JSON.stringify({ values, age }));
     }
   });
 

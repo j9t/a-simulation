@@ -1,5 +1,5 @@
 // Increase when changes to the model or its defaults alter what existing links show
-export const VERSION = 3;
+export const VERSION = 4;
 
 export const reaches = [
   { key: 'careSelf', name: 'No one else' },
@@ -39,8 +39,8 @@ const starts = { starts: true };
 
 export const settings = [
   number('essentials', 'population', 'People at the start', 300, 2, 1000, 1, '', 'How many people the simulation begins with.', starts),
-  number('essentials', 'exploitation', 'Exploitation', 30, 0, 100, 1, '%', 'How readily people, on average, use those they don’t care about.', starts),
-  number('essentials', 'hoarding', 'Hoarding', 30, 0, 100, 1, '%', 'How much people, on average, keep beyond what they need.', starts),
+  number('essentials', 'exploitation', 'Readiness to exploit', 30, 0, 100, 1, '%', 'How readily people, on average, use those they don’t care about. How often that happens also depends on how far they care, whom they meet, and what they want.', starts),
+  number('essentials', 'hoarding', 'Saving and hoarding', 30, 0, 100, 1, '%', 'How much people, on average, want to keep beyond a sensible reserve, from nothing (0%) through savings to a complete hoard (100%).', starts),
   number('essentials', 'regrowth', 'Regrowth', 4, 0, 20, 0.5, '%', 'How much of its limit the land can regrow per step.'),
   number('essentials', 'growth', 'Growth of the limit', 5, 0, 50, 1, '%', 'How much more the land can hold every 100 steps, compared with the start.'),
   number('essentials', 'seed', 'Seed', 1, 1, 999999, 1, '', 'The number all chance derives from. The same seed and settings always lead to the same run.', { ...starts, field: true }),
@@ -71,8 +71,8 @@ export const settings = [
   number('people', 'startInequality', 'Inequality at the start', 95, 0, 100, 1, '%', 'How unequally belongings are spread at the start. At 100%, a few people own most.', starts),
   number('people', 'reserve', 'Sensible reserve', 5, 1, 50, 1, ' steps', 'How many steps’ worth of resources everyone wants to have. People with less are in need, and people with more have a surplus.'),
   number('people', 'hoardSize', 'Size of a hoard', 100, 0, 500, 10, ' steps', 'How many more steps’ worth of resources a complete hoarder wants to have.'),
-  number('people', 'risingWants', 'Rising wants', 100, 0, 200, 5, '%', 'How much people’s wants grow with what they have. The more people hoard, the more this applies to them.'),
-  number('people', 'variation', 'Differences between people', 50, 0, 100, 1, '%', 'How far individuals can be from the average for exploitation and hoarding.', starts),
+  number('people', 'risingWants', 'Rising wants', 100, 0, 200, 5, '%', 'How much people’s wants grow with what they have. The more people save or hoard, the more this applies to them.'),
+  number('people', 'variation', 'Differences between people', 50, 0, 100, 1, '%', 'How far individuals can be from the average for readiness to exploit, and for saving and hoarding.', starts),
   number('people', 'workAge', 'Age from which people work', 0, 0, 200, 5, ' steps', 'Younger people can’t gather, and live off what they got at birth and what others share. At 0, everyone works.'),
   number('people', 'oldest', 'Oldest people at the start', 85, 0, 100, 1, '% of lifespan', 'Ages at the start are spread evenly up to this.', starts),
   toggle('people', 'movement', 'People move', true, 'People move to the richest free cell in sight when their own can’t provide what they want.'),
@@ -82,7 +82,7 @@ export const settings = [
   number('relations', 'contactRange', 'Contact range', 3, 1, 10, 1, ' cells', 'How far away people can be to interact, compare themselves, and learn from each other.'),
   number('relations', 'distantContact', 'Distant contact', 10, 0, 100, 1, '%', 'How many contacts are with anyone in the world, regardless of distance.'),
   toggle('relations', 'sharing', 'Sharing', true, 'People give surplus to those in need whom they care about.'),
-  number('relations', 'generosity', 'Generosity', 50, 0, 100, 1, '%', 'How much of their surplus people offer at once. Hoarders offer less.', { requires: 'sharing' }),
+  number('relations', 'generosity', 'Generosity', 50, 0, 100, 1, '%', 'How much of their surplus people offer at once. The more people save or hoard, the less they offer.', { requires: 'sharing' }),
   toggle('relations', 'cooperation', 'Cooperation', true, 'People gather together with those they care about, and split the result evenly.'),
   number('relations', 'teamwork', 'Teamwork bonus', 50, 0, 200, 5, '%', 'How much more people can gather together, on top of what they gather alone.', { requires: 'cooperation' }),
   toggle('relations', 'mutual', 'Cooperation requires mutual care', false, 'Both people need to care about each other. If off, it’s enough if the person who approaches the other cares.', { requires: 'cooperation' }),
@@ -110,17 +110,19 @@ export const settings = [
   number('wellbeing', 'weightAccess', 'Access to resources', 30, 0, 100, 1, '', 'Gained with a full reserve, lost with nothing. More than a reserve doesn’t add to this.'),
   number('wellbeing', 'weightConnection', 'Working with and helping others', 10, 0, 100, 1, '', 'Gained through recent sharing (on both sides) and cooperation.'),
   number('wellbeing', 'weightUsed', 'Being used', 40, 0, 100, 1, '', 'Lost at full strain.'),
-  number('wellbeing', 'weightComparison', 'Having less than others', 20, 0, 100, 1, '', 'Lost if everyone nearby has more.'),
+  number('wellbeing', 'weightComparison', 'Having less than others', 20, 0, 100, 1, '', 'Lost if everyone nearby has far more. Smaller gaps cost less.'),
+  number('wellbeing', 'comparisonCare', 'Comfort of being cared about', 95, 0, 100, 1, '%', 'How much less it hurts to have less than people who care about oneself. At 100%, it doesn’t hurt at all if they care fully. At 0%, it hurts the same whether they care or not.'),
   number('wellbeing', 'weightEmpathy', 'Well-being of others', 10, 0, 100, 1, '', 'Gained or lost with the well-being of people nearby whom one cares about. People who care about no one feel neither.'),
   number('wellbeing', 'weightPower', 'Using others', 0, -100, 100, 1, '', 'Gained through recently using others or, below 0, lost, as through guilt.'),
   number('wellbeing', 'weightResentment', 'Resentment', 10, 0, 100, 1, '', 'Lost at full resentment.'),
-  number('wellbeing', 'weightWealth', 'Wealth beyond a reserve', 10, 0, 100, 1, '', 'Gained with a complete hoard. At 0, more than enough doesn’t add to well-being.'),
+  number('wellbeing', 'weightWealth', 'Wealth beyond a reserve', 0, 0, 100, 1, '', 'Gained with a complete hoard. At 0, more than enough doesn’t add to well-being.'),
   number('wellbeing', 'fading', 'Fading of experiences', 10, 1, 100, 1, '%', 'How quickly the effects of sharing, cooperating, and using others wear off per step.'),
   number('wellbeing', 'adaptation', 'Speed of change', 10, 1, 100, 1, '%', 'How quickly well-being follows circumstances.'),
 
   toggle('life', 'births', 'Births', true, 'Adults with enough resources and a free cell nearby can have children. For simplicity, one parent is enough.'),
   number('life', 'birthRate', 'Birth rate', 3, 0, 20, 0.5, '%', 'How likely a person who can have a child is to have one per step.', { requires: 'births' }),
   number('life', 'birthCost', 'Cost of a child', 15, 0, 200, 1, '', 'How many resources a parent hands to a child at birth. Parents need this on top of their reserve.', { requires: 'births' }),
+  toggle('life', 'birthSaving', 'Saving for children', true, 'People who can have children want to have enough for one, on top of their reserve and other savings. If off, those who save little rarely have children.', { requires: 'births' }),
   number('life', 'adulthood', 'Adulthood', 80, 0, 500, 5, ' steps', 'The age from which people can have children.', { requires: 'births' }),
   number('life', 'fertileUntil', 'End of fertility', 225, 0, 2000, 5, ' steps', 'The age until which people can have children.', { requires: 'births' }),
   number('life', 'birthCaution', 'Caution about births', 70, 0, 100, 1, '%', 'How much scarcity discourages births. At 100%, no one has children where the land nearby is half empty or worse.', { requires: 'births' }),
@@ -138,8 +140,8 @@ export const settings = [
   number('life', 'deathRisk', 'Risk of dying', 2, 0, 100, 1, '%', 'How likely exhausted or despairing people at risk are to die per step.'),
   toggle('life', 'inheritance', 'Inheritance', true, 'Belongings go to family and friends in equal parts. If off, or if there’s no one, they return to the land.'),
 
-  number('change', 'mutation', 'Difference between generations', 10, 0, 100, 1, '%', 'How likely children are to care one level more or less than their parent, and how much their exploitation and hoarding can differ.'),
-  choice('change', 'copying', 'People copy others', 'off', [{ value: 'off', name: 'No' }, { value: 'better', name: 'Yes, people who are better off' }, { value: 'richer', name: 'Yes, richer people' }], 'Whether people take over how others nearby care, exploit, and hoard.'),
+  number('change', 'mutation', 'Difference between generations', 10, 0, 100, 1, '%', 'How likely children are to care one level more or less than their parent, and how much their readiness to exploit, and their saving and hoarding, can differ.'),
+  choice('change', 'copying', 'People copy others', 'off', [{ value: 'off', name: 'No' }, { value: 'better', name: 'Yes, people who are better off' }, { value: 'richer', name: 'Yes, richer people' }], 'Whether people take over how others nearby care, exploit, save, and hoard.'),
   number('change', 'copyRate', 'Speed of copying', 2, 0, 100, 1, '%', 'How likely a person is to copy someone per step.', { requires: 'copying' })
 ];
 
@@ -149,15 +151,16 @@ function care(...weights) {
   return Object.fromEntries(reaches.map(({ key }, i) => [key, weights[i]]));
 }
 
+// Even the purest worlds have about 1% of outliers
 export const presets = [
   { key: 'default', name: 'The World Today (Estimate)', values: {} },
-  { key: 'themselves', name: 'Everyone for Themselves', values: { ...care(100, 0, 0, 0, 0, 0), exploitation: 40, hoarding: 60 } },
-  { key: 'tribes', name: 'Family First', values: { ...care(0, 100, 0, 0, 0, 0), exploitation: 40 } },
-  { key: 'nations', name: 'Nations', values: care(0, 0, 0, 100, 0, 0) },
-  { key: 'universal', name: 'Universal Care', values: { ...care(0, 0, 0, 0, 0, 100), careThinning: 0 } },
-  { key: 'few', name: 'A Ruthless Few', values: { ...care(10, 0, 0, 0, 0, 90), careThinning: 0, exploitation: 100, variation: 0 } },
-  { key: 'indifference', name: 'Indifference', values: { ...care(100, 0, 0, 0, 0, 0), exploitation: 0, variation: 0 } },
-  { key: 'breaking', name: 'Breaking Point', values: { ...care(100, 0, 0, 0, 0, 0), avoidance: 10, exploitation: 70, forgiving: 0 } },
+  { key: 'themselves', name: 'Everyone for Themselves', values: { ...care(99, 0, 0, 0, 0, 1), hoarding: 60, mutation: 1 } },
+  { key: 'tribes', name: 'Family First', values: { ...care(1, 98, 0, 0, 0, 1), mutation: 1 } },
+  { key: 'nations', name: 'Nations', values: { ...care(1, 0, 0, 98, 0, 1), mutation: 1 } },
+  { key: 'universal', name: 'Universal Care', values: { ...care(1, 0, 0, 0, 0, 99), careThinning: 0, exploitation: 0, hoarding: 0, mutation: 1, variation: 1 } },
+  { key: 'few', name: 'A Ruthless Few', values: { ...care(10, 0, 0, 0, 0, 90), careThinning: 0, exploitation: 100, mutation: 1, variation: 1 } },
+  { key: 'indifference', name: 'Indifference', values: { ...care(99, 0, 0, 0, 0, 1), exploitation: 0, mutation: 1, variation: 1 } },
+  { key: 'breaking', name: 'Breaking Point', values: { ...care(99, 0, 0, 0, 0, 1), avoidance: 10, exploitation: 70, forgiving: 0, mutation: 1 } },
   { key: 'learning', name: 'Learning From Others', values: { copying: 'better' } },
   { key: 'scarcity', name: 'Scarcity', values: { capacity: 6, growth: 0, regrowth: 3 } }
 ];

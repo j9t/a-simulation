@@ -36,7 +36,9 @@ const variants = {
   'Individuals retaliate on their own': { mutinySize: 1 },
   'Being used causes no strain': { psychologicalLoss: 0 },
   'Using others adds well-being (40)': { weightPower: 40 },
-  'Wealth beyond a reserve adds no well-being': { weightWealth: 0 },
+  'Having less than others doesn’t matter': { weightComparison: 0 },
+  'Having less hurts the same, whether others care or not': { comparisonCare: 0 },
+  'Wealth beyond a reserve adds well-being (10)': { weightWealth: 10 },
   'Wealth beyond a reserve adds much well-being (40)': { weightWealth: 40 },
   'Using others adds well-being, care and being used don’t matter': { ...noRewards, weightPower: 40, weightUsed: 0 }
 };

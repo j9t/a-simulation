@@ -541,7 +541,7 @@ const simulation = () => ({
     if (!selected) return null;
     const { age, exploitation, grudges, hoarding, wellbeing, reach, reasons, stock, ties } = selected;
     return {
-      summary: `Well-being ${formatNumber(wellbeing)}, ${formatNumber(age)} steps old, with ${formatNumber(stock)} resources and ${formatNumber(ties.size)} family and friends. Circle of care: ${reaches[reach].name.toLowerCase()}. Exploitation ${formatNumber(exploitation * 100)}%, hoarding ${formatNumber(hoarding * 100)}%. People resented: ${formatNumber(grudges.size)}.`,
+      summary: `Well-being ${formatNumber(wellbeing)}, ${formatNumber(age)} steps old, with ${formatNumber(stock)} resources and ${formatNumber(ties.size)} family and friends. Circle of care: ${reaches[reach].name.toLowerCase()}. Readiness to exploit ${formatNumber(exploitation * 100)}%, saving and hoarding ${formatNumber(hoarding * 100)}%. People resented: ${formatNumber(grudges.size)}.`,
       reasons: [
         { label: 'Baseline', value: formatNumber(world.settings.baseline) },
         ...Object.entries(REASONS).map(([key, label]) => ({ label, value: reasons[key].toLocaleString('en', { maximumFractionDigits: 0, signDisplay: 'exceptZero' }).replace('-', '−') }))

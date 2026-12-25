@@ -21,7 +21,7 @@ Each step, the following happens:
 Everyone’s circle of care has one of six sizes: no one else, family and friends, region, nation, continent, or everyone. Family and friends are personal ties; regions, nations, and continents are parts of the grid. When someone meets a person
 
 * inside their circle, they share surplus if the other is in need, and gather together;
-* outside their circle, they ignore them or, depending on their exploitation, use them.
+* outside their circle, they ignore them or, depending on their readiness to exploit, use them.
 
 Using someone has an economic side (they lose what they worked for) and a psychological side (they get strained, which lowers well-being and, by default, work).
 
@@ -31,7 +31,7 @@ People remember who used them. The resulting resentment lowers their well-being,
 
 ### Well-Being
 
-Well-being runs from 0 to 100, and covers more than mood: whether people have what they need, how they’re treated, and how they relate to others. Each step, it moves toward a baseline plus the weighted effects of access to resources, working with and helping others, being used, resentment, having less than others nearby, the well-being of others one cares about, wealth beyond a reserve, and, off by default, using others.
+Well-being runs from 0 to 100, and covers more than mood: whether people have what they need, how they’re treated, and how they relate to others. Each step, it moves toward a baseline plus the weighted effects of access to resources, working with and helping others, being used, resentment, having less than others nearby (more so the larger the gap, and less so if those who have more care about the person), the well-being of others one cares about, and, off by default, wealth beyond a reserve and using others.
 
 ## Assumptions and Limits
 
@@ -47,9 +47,9 @@ This section aims to list every assumption: those you can change, and those buil
 
 | | At the start | After 100 steps (20 years) | World |
 | --- | --- | --- | --- |
-| Belongings of the richest tenth | 67–78% | 35–39% | 75% of wealth (2025) |
-| Belongings of the poorer half | 3% | 9–11% | 2% of wealth (2025) |
-| Average well-being | 45 (baseline) | 60–64 | 59, if 5.9 of 10 is taken as such (2024) |
+| Belongings of the richest tenth | 67–78% | 34–37% | 75% of wealth (2025) |
+| Belongings of the poorer half | 3% | 11–13% | 2% of wealth (2025) |
+| Average well-being | 45 (baseline) | 61–64 | 59, if 5.9 of 10 is taken as such (2024) |
 
 The table under [“Configurable Assumptions”](#configurable-assumptions) names the sources. Two limits matter:
 
@@ -64,30 +64,32 @@ Contacts are the exception: With one contact every 20 weeks on average, they sta
 
 | Assumption changed | No care, exploitation | No care, no exploitation | Family and friends | Everyone |
 | --- | --- | --- | --- | --- |
-| Defaults | 51 (582) | 70 (608) | 53 (591) | 87 (544) |
-| Working with and helping others doesn’t add well-being | 51 (582) | 70 (608) | 51 (591) | 76 (544) |
-| Well-being of others doesn’t matter | 51 (582) | 70 (608) | 52 (591) | 80 (544) |
-| Neither of the two | 51 (582) | 70 (608) | 51 (591) | 71 (544) |
-| No cooperation | 51 (582) | 70 (608) | 51 (581) | 76 (595) |
-| Cooperation requires mutual care | 51 (582) | 70 (608) | 53 (591) | 87 (544) |
-| Being used doesn’t cost well-being | 62 (582) | 70 (608) | 64 (591) | 87 (544) |
-| Strain reduces work completely | 48 (573) | 70 (608) | 50 (571) | 87 (544) |
-| Strain makes people work more | 51 (601) | 70 (608) | 53 (589) | 87 (544) |
-| People don’t remember being used | 56 (585) | 70 (608) | 59 (591) | 87 (544) |
-| People start equal, are equally able, and wealth has no returns | 51 (625) | 69 (600) | 53 (627) | 87 (595) |
-| No mutinies | 48 (594) | 70 (608) | 51 (591) | 87 (544) |
-| Individuals retaliate on their own | 59 (588) | 70 (608) | 61 (584) | 87 (544) |
-| Being used causes no strain | 62 (612) | 70 (608) | 63 (587) | 87 (544) |
-| Using others adds well-being (40) | 69 (582) | 70 (608) | 70 (591) | 87 (544) |
-| Wealth beyond a reserve adds no well-being | 44 (582) | 66 (608) | 46 (591) | 79 (544) |
-| Wealth beyond a reserve adds much well-being (40) | 71 (582) | 82 (608) | 72 (591) | 95 (544) |
-| Using others adds well-being, care and being used don’t matter | 79 (582) | 70 (608) | 78 (591) | 71 (544) |
+| Defaults | 49 (581) | 71 (607) | 51 (577) | 90 (531) |
+| Working with and helping others doesn’t add well-being | 49 (581) | 71 (607) | 50 (577) | 79 (531) |
+| Well-being of others doesn’t matter | 49 (581) | 71 (607) | 51 (577) | 82 (531) |
+| Neither of the two | 49 (581) | 71 (607) | 50 (577) | 74 (531) |
+| No cooperation | 49 (581) | 71 (607) | 49 (577) | 80 (594) |
+| Cooperation requires mutual care | 49 (581) | 71 (607) | 51 (577) | 90 (531) |
+| Being used doesn’t cost well-being | 60 (581) | 71 (607) | 61 (577) | 90 (531) |
+| Strain reduces work completely | 48 (567) | 71 (607) | 50 (582) | 90 (531) |
+| Strain makes people work more | 51 (605) | 71 (607) | 51 (599) | 90 (531) |
+| People don’t remember being used | 56 (594) | 71 (607) | 58 (571) | 90 (531) |
+| People start equal, are equally able, and wealth has no returns | 51 (630) | 71 (611) | 52 (617) | 91 (621) |
+| No mutinies | 47 (583) | 71 (607) | 48 (566) | 90 (531) |
+| Individuals retaliate on their own | 58 (623) | 71 (607) | 58 (586) | 90 (531) |
+| Being used causes no strain | 60 (586) | 71 (607) | 61 (591) | 90 (531) |
+| Using others adds well-being (40) | 66 (581) | 71 (607) | 68 (577) | 90 (531) |
+| Having less than others doesn’t matter | 54 (581) | 74 (607) | 57 (577) | 91 (531) |
+| Having less hurts the same, whether others care or not | 49 (581) | 71 (607) | 51 (577) | 84 (531) |
+| Wealth beyond a reserve adds well-being (10) | 55 (581) | 76 (607) | 58 (577) | 97 (531) |
+| Wealth beyond a reserve adds much well-being (40) | 74 (581) | 90 (607) | 78 (577) | 98 (531) |
+| Using others adds well-being, care and being used don’t matter | 77 (581) | 71 (607) | 75 (577) | 74 (531) |
 
 * **That exploitation lowers well-being in a world without care** holds in most variants. It reverses when using others adds well-being while being used costs none.
-* **That caring about everyone beats not caring (without exploitation)** largely depends on assuming that connection and the well-being of others matter to people. Without both, little of the difference remains.
+* **That caring about everyone beats not caring (without exploitation)** largely depends on assuming that connection and the well-being of others matter to people. Without both, little of the difference remains, mostly because having less hurts less among people who care.
 * **That resistance helps** depends on its form: Worlds with exploitation do better when individuals retaliate on their own, and slightly better with mutinies than without. Remembering being used lowers well-being overall, as resentment and avoidance have a cost, too.
 
-In the “Everyone” world, as in the “Universal Care” preset, people care about everyone equally (_Thinning of care_ is 0%). In the default world, care gets weaker with distance.
+In the “Everyone” world, as in the “Universal Care” preset, people care about everyone equally (_Thinning of care_ is 0%). In the default world, care gets weaker with distance. The preset goes further, as people there don’t exploit others, and save only for a reserve and children.
 
 ### Configurable Assumptions
 
@@ -100,8 +102,8 @@ In the “Everyone” world, as in the “Universal Care” preset, people care 
 | Setting | Default | Assumption | Basis |
 | --- | --- | --- | --- |
 | _People at the start_ | 300 | How many people the simulation begins with. | Estimate |
-| _Exploitation_ | 30% | How readily people, on average, use those they don’t care about. | Estimate |
-| _Hoarding_ | 30% | How much people, on average, keep beyond what they need. | Estimate |
+| _Readiness to exploit_ | 30% | How readily people, on average, use those they don’t care about. How often that happens also depends on how far they care, whom they meet, and what they want. | Estimate |
+| _Saving and hoarding_ | 30% | How much people, on average, want to keep beyond a sensible reserve, from nothing (0%) through savings to a complete hoard (100%). | Estimate |
 | _Regrowth_ | 4% | How much of its limit the land can regrow per step. | Estimate |
 | _Growth of the limit_ | 5% | How much more the land can hold every 100 steps, compared with the start. | Estimate |
 | _Seed_ | 1 | The number all chance derives from. The same seed and settings always lead to the same run. | Estimate |
@@ -144,8 +146,8 @@ In the “Everyone” world, as in the “Universal Care” preset, people care 
 | _Inequality at the start_ | 95% | How unequally belongings are spread at the start. At 100%, a few people own most. | Calibrated: The richest tenth begins with about 75% of all belongings, and the poorer half with about 3%. Worldwide, it was 75% and 2% in 2025 ([World Inequality Report 2026, through Al Jazeera](https://aljazeera.com/news/2025/12/10/where-in-the-world-are-wealth-and-income-most-unequal)). |
 | _Sensible reserve_ | 5 steps | How many steps’ worth of resources everyone wants to have. People with less are in need, and people with more have a surplus. | Estimate |
 | _Size of a hoard_ | 100 steps | How many more steps’ worth of resources a complete hoarder wants to have. | Estimate |
-| _Rising wants_ | 100% | How much people’s wants grow with what they have. The more people hoard, the more this applies to them. | Estimate |
-| _Differences between people_ | 50% | How far individuals can be from the average for exploitation and hoarding. | Estimate |
+| _Rising wants_ | 100% | How much people’s wants grow with what they have. The more people save or hoard, the more this applies to them. | Estimate |
+| _Differences between people_ | 50% | How far individuals can be from the average for readiness to exploit, and for saving and hoarding. | Estimate |
 | _Age from which people work_ | 0 steps | Younger people can’t gather, and live off what they got at birth and what others share. At 0, everyone works. | Estimate |
 | _Oldest people at the start_ | 85% of lifespan | Ages at the start are spread evenly up to this. | Estimate |
 | _People move_ | On | People move to the richest free cell in sight when their own can’t provide what they want. | Estimate |
@@ -159,7 +161,7 @@ In the “Everyone” world, as in the “Universal Care” preset, people care 
 | _Contact range_ | 3 cells | How far away people can be to interact, compare themselves, and learn from each other. | Estimate |
 | _Distant contact_ | 10% | How many contacts are with anyone in the world, regardless of distance. | Estimate |
 | _Sharing_ | On | People give surplus to those in need whom they care about. | Estimate |
-| _Generosity_ | 50% | How much of their surplus people offer at once. Hoarders offer less. | Estimate |
+| _Generosity_ | 50% | How much of their surplus people offer at once. The more people save or hoard, the less they offer. | Estimate |
 | _Cooperation_ | On | People gather together with those they care about, and split the result evenly. | Estimate |
 | _Teamwork bonus_ | 50% | How much more people can gather together, on top of what they gather alone. | Estimate |
 | _Cooperation requires mutual care_ | Off | Both people need to care about each other. If off, it’s enough if the person who approaches the other cares. | Estimate |
@@ -191,15 +193,16 @@ In the “Everyone” world, as in the “Universal Care” preset, people care 
 
 | Setting | Default | Assumption | Basis |
 | --- | --- | --- | --- |
-| _Baseline_ | 45 | How well people are if nothing affects them. | Calibrated: Leads to an average well-being of 60 to 64 after 100 steps. Worldwide, people rated their lives at 5.9 of 10 in 2024 ([Gallup, 2025](https://news.gallup.com/poll/692816/people-globally-living-better-lives.aspx)). The scales aren’t the same. |
+| _Baseline_ | 45 | How well people are if nothing affects them. | Calibrated: Leads to an average well-being of 61 to 64 after 100 steps. Worldwide, people rated their lives at 5.9 of 10 in 2024 ([Gallup, 2025](https://news.gallup.com/poll/692816/people-globally-living-better-lives.aspx)). The scales aren’t the same. |
 | _Access to resources_ | 30 | Gained with a full reserve, lost with nothing. More than a reserve doesn’t add to this. | Supported: Emotional well-being rises with income ([Killingsworth et al., 2023](https://doi.org/10.1073/pnas.2208661120)). Equating resources with income is a simplification. |
 | _Working with and helping others_ | 10 | Gained through recent sharing (on both sides) and cooperation. | Supported: Spending on others makes people happier, but the effect is small ([Aknin et al., 2020](https://pubmed.ncbi.nlm.nih.gov/32250135/)). |
 | _Being used_ | 40 | Lost at full strain. | Supported: Abuse at work goes along with lower well-being ([Zhang and Liao, 2015](https://doi.org/10.1007/s10490-015-9425-0)). |
-| _Having less than others_ | 20 | Lost if everyone nearby has more. | Disputed: Higher earnings of neighbors go along with lower happiness ([Luttmer, 2005](https://www.nber.org/papers/w10667)), but later work also finds positive effects of close neighbors. |
+| _Having less than others_ | 20 | Lost if everyone nearby has far more. Smaller gaps cost less. | Disputed: Higher earnings of neighbors go along with lower happiness ([Luttmer, 2005](https://www.nber.org/papers/w10667)), but later work also finds positive effects of close neighbors. |
+| _Comfort of being cared about_ | 95% | How much less it hurts to have less than people who care about oneself. At 100%, it doesn’t hurt at all if they care fully. At 0%, it hurts the same whether they care or not. | Plausible, but not checked against research: Wealth nearby is less of a threat if it’s shared. |
 | _Well-being of others_ | 10 | Gained or lost with the well-being of people nearby whom one cares about. People who care about no one feel neither. | Estimate |
 | _Using others_ | 0 | Gained through recently using others or, below 0, lost, as through guilt. | Estimate |
 | _Resentment_ | 10 | Lost at full resentment. | Plausible, but not checked against research. |
-| _Wealth beyond a reserve_ | 10 | Gained with a complete hoard. At 0, more than enough doesn’t add to well-being. | Disputed: For most people, emotional well-being keeps rising with income, but for an unhappy minority, it levels off ([Killingsworth et al., 2023](https://doi.org/10.1073/pnas.2208661120)). |
+| _Wealth beyond a reserve_ | 0 | Gained with a complete hoard. At 0, more than enough doesn’t add to well-being. | Disputed: For most people, emotional well-being keeps rising with income, but for an unhappy minority, it levels off ([Killingsworth et al., 2023](https://doi.org/10.1073/pnas.2208661120)). As this may reflect security and status, which the model covers through access and comparison, it’s off by default. |
 | _Fading of experiences_ | 10% | How quickly the effects of sharing, cooperating, and using others wear off per step. | Estimate |
 | _Speed of change_ | 10% | How quickly well-being follows circumstances. | Estimate |
 
@@ -210,6 +213,7 @@ In the “Everyone” world, as in the “Universal Care” preset, people care 
 | _Births_ | On | Adults with enough resources and a free cell nearby can have children. For simplicity, one parent is enough. | Estimate |
 | _Birth rate_ | 3% | How likely a person who can have a child is to have one per step. | Estimate |
 | _Cost of a child_ | 15 | How many resources a parent hands to a child at birth. Parents need this on top of their reserve. | Estimate |
+| _Saving for children_ | On | People who can have children want to have enough for one, on top of their reserve and other savings. If off, those who save little rarely have children. | Estimate |
 | _Adulthood_ | 80 steps | The age from which people can have children. | Estimate |
 | _End of fertility_ | 225 steps | The age until which people can have children. | Estimate |
 | _Caution about births_ | 70% | How much scarcity discourages births. At 100%, no one has children where the land nearby is half empty or worse. | Estimate |
@@ -231,8 +235,8 @@ In the “Everyone” world, as in the “Universal Care” preset, people care 
 
 | Setting | Default | Assumption | Basis |
 | --- | --- | --- | --- |
-| _Difference between generations_ | 10% | How likely children are to care one level more or less than their parent, and how much their exploitation and hoarding can differ. | Estimate |
-| _People copy others_ | No | Whether people take over how others nearby care, exploit, and hoard. | Estimate |
+| _Difference between generations_ | 10% | How likely children are to care one level more or less than their parent, and how much their readiness to exploit, and their saving and hoarding, can differ. | Estimate |
+| _People copy others_ | No | Whether people take over how others nearby care, exploit, save, and hoard. | Estimate |
 | _Speed of copying_ | 2% | How likely a person is to copy someone per step. | Estimate |
 
 <!-- /Assumptions -->
@@ -250,7 +254,7 @@ Land and resources:
 People:
 
 * Everyone has the same needs and vision, and weighs what affects their well-being the same way. Abilities differ, but aren’t inherited, and only affect gathering.
-* Wealth yields returns only through gathering more from the land, and rising wants only affect those who hoard.
+* Wealth yields returns only through gathering more from the land, and rising wants only affect those who save or hoard.
 * People act on simple rules. They don’t plan, learn (unless they copy others), or expect anything.
 * People know everyone’s relation to them, and what everyone nearby has.
 * Hunger goes away as quickly as it builds up.
@@ -259,7 +263,7 @@ People:
 Care:
 
 * Circles of care are nested: Whoever cares about their nation also cares about their region, family, and friends. In reality, people may care about strangers, but not about their family.
-* Reach of care, exploitation, and hoarding are independent of each other, and don’t change during a life, unless people copy others or a mutiny deters them.
+* Reach of care, readiness to exploit, and saving and hoarding are independent of each other, and don’t change during a life, unless people copy others or a mutiny deters them.
 * Each nation has 4 regions, and each continent has 4 nations. Nations and other areas do nothing but define who belongs together.
 * New ties come only from births. Friendships neither form nor end.
 
@@ -281,12 +285,17 @@ Consequences:
 Well-being:
 
 * Well-being is a single number that adds up separate effects, which don’t influence each other.
+* People compare only what they own, only with those nearby, and only with those who have more.
 * People don’t get used to good or bad circumstances.
 * Low well-being doesn’t affect behavior, other than through optional settings for births, deaths, and copying.
 
 ## Usage
 
 [Open The Simulation](https://j9t.github.io/the-simulation/), pick a starting point under _Settings_, and change what you like. Every setting comes with an explanation.
+
+No starting point is pure: Even in worlds like “Universal Care” or “Everyone for Themselves,” about 1% of people care differently at the start, and _Difference between generations_ is 1% (instead of 10%), so that these worlds change slowly but keep their character.
+
+Apart from what a starting point changes, everything is as in the world today. In “Family First,” for example, people are as ready to exploit as today, but do so more often, as they care about fewer people. In “Everyone for Themselves,” people also save and hoard more, as no one else provides for them. “Universal Care” begins with today’s inequality, and shows what happens if people start to care, not a world that has always been caring.
 
 * **Settings that shape the start** (like the number of people) restart the simulation. All others take effect immediately.
 * **Links** contain all changed settings and the seed for chance, so that everyone who opens one sees the same run. Changes during a run are part of the link, but the link applies them from the start.
