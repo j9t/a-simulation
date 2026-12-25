@@ -2,7 +2,7 @@
 
 [![Test status](https://github.com/j9t/a-simulation/workflows/Tests/badge.svg)](https://github.com/j9t/a-simulation/actions) <!-- [![GitHub Sponsors](https://badgen.net/static/Support/Open%20Source/cyan)](https://github.com/sponsors/j9t) --> [![Releases limited in December—consider supporting the maintainer](https://badgen.net/static/Releases%20limited%20in%20December/Maintainer%20is%20underfunded/red)](https://github.com/sponsors/j9t)
 
-[**A Simulation**](https://j9t.github.io/a-simulation/) is a sociological–philosophical sandbox about well-being. People on a grid need resources, and they can be resources to each other. The simulation allows deciding how far they care, how much they hoard, and how readily they use others, to test what that does to their well-being.
+[**A Simulation**](https://j9t.github.io/a-simulation/) is a sociological–philosophical sandbox about well-being. People on a grid need resources, and they can be resources to each other. The simulation allows deciding how much they care, how much they hoard, and how readily they use others, to test what that does to their well-being.
 
 It’s a thought experiment, not evidence: The assumptions largely determine the results, which is why you can change most of them (see [“Assumptions and Limits”](#assumptions-and-limits)).
 
@@ -41,7 +41,7 @@ This section aims to list every assumption: those you can change, and those buil
 
 ### Time and Calibration
 
-**One step stands for about 10 weeks,** and five steps for about a year. People hence live for 74 years on average, become adults at 16, can have children until 45, consider about a year of supplies a sensible reserve, and don’t survive a step without any food. The limit of the land grows by about 1% every 4 years.
+**One step stands for about 10 weeks,** and five steps for about a year. People hence live for 74 years on average, become adults at 16, can have children until 45, consider about a year of supplies a sensible reserve, and don’t survive a step without any food. The limit up to which land regrows rises by about 1% every 4 years.
 
 **The defaults are an estimate of the world today.** For belongings at the start, there are figures to compare with:
 
@@ -75,7 +75,7 @@ Contacts are the exception: With one contact every 20 weeks on average, they sta
 | _Readiness to exploit_ | 30% | How readily people, on average, use those they don’t care about. How often that happens also depends on how far they care, whom they meet, and what they want. | Estimate: There are only figures for related behavior. When people could share money in experiments, 36% gave nothing ([Engel, 2011](https://homepage.coll.mpg.de/pdf_dat/2010_07online.pdf)). When they could lie for gain, about 40% did ([Gerlach et al., 2019](https://www.mpib-berlin.mpg.de/press-releases/psychology-of-lying)). At work, 18% have experienced psychological violence ([International Labour Organization, 2022](https://www.ilo.org/resource/news/violence-and-harassment-work-has-affected-more-one-five-people)). |
 | _Saving and hoarding_ | 30% | How much people, on average, want to keep beyond a sensible reserve, from nothing (0%) through savings to a complete hoard (100%). | Estimate |
 | _Regrowth_ | 2.5% | How much of its limit the land can regrow per step. | Calibrated: At the start, people need about 65% of what the land can regrow. Worldwide, it was about 68% in 2023, without carbon emissions, which aren’t part of the model (calculated from the [National Ecological Footprint and Biocapacity Accounts, 2026](https://footprint.info.yorku.ca/data/)). |
-| _Growth of the limit_ | 5% | How much more the land can hold every 100 steps, compared with the start. | Estimate |
+| _Growth of the limit_ | 5% | How much the limit of regrowth rises every 100 steps, compared with the start. | Estimate |
 | _Seed_ | 1 | The number all chance derives from. The same seed and settings always lead to the same run. | Estimate |
 
 #### Care
@@ -99,7 +99,7 @@ Contacts are the exception: With one contact every 20 weeks on average, they sta
 | Setting | Default | Assumption | Basis |
 | --- | --- | --- | --- |
 | _Grid size_ | 48 cells | Cells per side. Each cell holds resources and at most one person. | Estimate |
-| _Resource limit_ | 10 per cell | How much a cell can hold at the start, on average. | Estimate |
+| _Resource limit_ | 10 per cell | Up to how much a cell regrows at the start, on average. | Estimate |
 | _Resources at the start_ | 60% | How full the land is when the simulation begins. | Estimate: Forests, soils, and other natural resources have been depleted ([Global Footprint Network, 2025](https://overshoot.footprintnetwork.org/newsroom/press-release-june-2025-english/)), so the land isn’t full. How full it is, is a guess. |
 | _Unevenness_ | 60% | How much some places are richer than others. | Estimate |
 | _Harm from overuse_ | 50% | How much slower empty land regrows than full land. At 100%, land that’s used up never recovers. | Estimate |
@@ -232,7 +232,8 @@ These are part of the rules, and can’t be changed through settings. Unless not
 
 Land and resources:
 
-* There’s one kind of resource. It doesn’t spoil, and nothing people do raises the limit of the land.
+* There’s one kind of resource. It doesn’t spoil, and nothing people do raises the limit up to which land regrows.
+* The limit only applies to regrowth. What people hold has no limit, and belongings that return to the land stay where the person died, even beyond the limit.
 * Emissions and climate aren’t part of the model.
 * The limit grows evenly over time and everywhere. Regrowth slows in proportion to how empty the land is.
 * The world has edges, and rich and poor places are spread smoothly.
@@ -257,7 +258,7 @@ Care:
 
 * Circles of care are nested: Whoever cares about their nation also cares about their region, family, and friends. In reality, people may care about strangers, but not about their family, and more people feel close to their country than to their local community ([Pew Research Center, 2023](https://www.pewresearch.org/global/2023/12/06/attitudes-on-an-interconnected-world/)).
 * Reach of care, readiness to exploit, and saving and hoarding are independent of each other, and don’t change during a life, unless people copy others or a mutiny deters them.
-* Each nation has 4 regions, and each continent has 4 nations. Nations and other areas do nothing but define who belongs together.
+* Each nation has 4 regions, and each continent has 4 nations. Nations and other areas do nothing but define who belongs together: Their borders don’t stop anyone.
 * New ties come only from births: Children are tied to their parent, siblings, and grandparent. Friendships neither form nor end, except through death.
 * Family and friends count the same, no matter how close the relation is, or how far away they are.
 * Care gets weaker in even steps, from family and friends to everyone. How much people care decides how likely they are to share or cooperate, not how much they give.
@@ -308,6 +309,8 @@ In “Scarcity,” people need about 136% of what the land can regrow at the sta
 * **Comparisons:** After a restart, charts show the previous run in gray.
 * **Export:** _Download report (HTML)_ saves one file that contains everything: milestones (like the first mutiny, or when the population halved), results, charts as SVG, the map as PNG, all settings, changes made during the run, and the data as CSV and JSON. It works offline, and without the website. You can export at any time, also while the simulation is running. The report then shows the step of the export, and links to a replay from the start.
 * **Lines on the map** show who interacts with whom. While the simulation runs, they fade in and out, and only a sample is shown if there are many (but always all mutinies). When paused, the map shows all interactions of the current step.
+* **Borders on the map** show continents (solid lines) and nations (dashed lines), but not regions, which are quarters of nations. By default, people belong to where they were born, not to where they are. _Show borders_ hides the lines.
+* **Long runs:** After 20,000 steps, older steps are combined in charts and exports, to limit memory use. Totals stay exact. If single steps take very long, the simulation pauses once, and _Play_ continues it.
 * **Individuals:** Select someone on the map to see who they care about, and what affects their well-being. This pauses the simulation; _Play_ follows them until they die, and shows what they died of.
 
 ### Accessibility

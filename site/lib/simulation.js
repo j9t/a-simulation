@@ -3,6 +3,8 @@ import { reaches } from './settings.js';
 
 const COUNTS = { avoided: 0, born: 0, cooperated: 0, died: 0, exploited: 0, mutinies: 0, shared: 0 };
 const FORGOTTEN = 0.01;
+const HISTORY_RECENT = 1000;
+export const HISTORY_MAX = 20000;
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
@@ -23,6 +25,7 @@ export class Simulation {
     this.deaths = { hunger: 0, age: 0, strain: 0, despair: 0 };
     this.interactions = [];
     this.history = [];
+    this.totals = { ...COUNTS };
     this.createLand();
     this.createPeople();
     this.record();
@@ -174,16 +177,30 @@ export class Simulation {
     return found;
   }
 
+  // The region of a column or row: Two regions per side form a nation, and two nations a continent
+  region(position) {
+    return Math.floor(position / (this.size / this.settings.continents / 4));
+  }
+
+  // The columns, and likewise rows, at which another nation or continent begins
+  borders() {
+    const found = [];
+    for (let at = 1; at < this.size; at++) {
+      const before = this.region(at - 1);
+      const after = this.region(at);
+      if (before >> 1 !== after >> 1) found.push({ at, isContinent: before >> 2 !== after >> 2 });
+    }
+    return found;
+  }
+
   // The narrowest circle of care that includes the other person, as an index of `reaches`
   distance(a, b) {
     if (a.ties.has(b.id)) return 1;
     const isBirthplace = this.settings.belonging === 'birthplace';
-    // Two regions per side form a nation, and two nations a continent
-    const side = this.size / this.settings.continents / 4;
-    const ax = Math.floor((isBirthplace ? a.homeX : a.x) / side);
-    const ay = Math.floor((isBirthplace ? a.homeY : a.y) / side);
-    const bx = Math.floor((isBirthplace ? b.homeX : b.x) / side);
-    const by = Math.floor((isBirthplace ? b.homeY : b.y) / side);
+    const ax = this.region(isBirthplace ? a.homeX : a.x);
+    const ay = this.region(isBirthplace ? a.homeY : a.y);
+    const bx = this.region(isBirthplace ? b.homeX : b.x);
+    const by = this.region(isBirthplace ? b.homeY : b.y);
     for (let level = 0; level < 3; level++) {
       if (ax >> level === bx >> level && ay >> level === by >> level) return level + 2;
     }
@@ -557,6 +574,7 @@ export class Simulation {
 
   record() {
     const { people } = this;
+    const counts = this.counts ?? COUNTS;
     const held = people.reduce((sum, { stock }) => sum + stock, 0);
     this.history.push({
       step: this.time,
@@ -567,8 +585,37 @@ export class Simulation {
       land: this.land.reduce((a, b) => a + b, 0),
       held,
       limit: this.limit(),
-      ...(this.counts ?? COUNTS)
+      ...counts
     });
+    for (const key of Object.keys(COUNTS)) this.totals[key] += counts[key];
+    if (this.history.length > HISTORY_MAX) this.thinHistory();
+  }
+
+  // Combines older steps, so that long runs don’t use up memory: Counts become averages per step, and all else is as of the last step combined
+  thinHistory() {
+    const { history } = this;
+    const end = this.time - HISTORY_RECENT;
+    let span = 1;
+    while (end / span > HISTORY_MAX / 2) span *= 2;
+    const thinned = [history[0]];
+    let group = 0;
+    let start = 0;
+    for (let i = 1; i < history.length; i++) {
+      const entry = history[i];
+      const last = thinned.at(-1);
+      const next = Math.ceil(entry.step / span);
+      if (entry.step > end || next !== group) {
+        start = last.step;
+        group = next;
+        thinned.push(entry);
+        continue;
+      }
+      const share = (entry.step - last.step) / (entry.step - start);
+      const combined = { ...entry };
+      for (const key of Object.keys(COUNTS)) combined[key] = last[key] + (entry[key] - last[key]) * share;
+      thinned[thinned.length - 1] = combined;
+    }
+    this.history = thinned;
   }
 
   // Current averages for each circle of care

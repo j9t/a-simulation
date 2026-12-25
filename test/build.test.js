@@ -190,6 +190,40 @@ describe('Build', () => {
       await slow.close();
     });
 
+    test('Pauses when single steps take too long, and continues if asked to', async () => {
+      const slow = await browser.newPage({ reducedMotion: 'reduce' });
+      await slow.goto(`${server.resolvedUrls.local[0]}#size=96&population=1000&contactRange=10&vision=10&adulthood=0&birthCost=0&birthRate=20&need=0.1`);
+      const session = await slow.context().newCDPSession(slow);
+      await session.send('Emulation.setCPUThrottlingRate', { rate: 10 });
+      const play = slow.getByRole('button', { name: 'Play', exact: true });
+      const notice = slow.getByText('Paused, as single steps take very long');
+      await play.click();
+      await notice.waitFor({ timeout: 30_000 });
+      const step = Number(await slow.locator('.status span').first().textContent());
+      await play.click();
+      await slow.waitForFunction((from) => Number(document.querySelector('.status span').textContent) >= from + 4, step, { timeout: 30_000 });
+      assert.strictEqual(await notice.count(), 0);
+      assert.strictEqual(await play.count(), 0);
+      await slow.close();
+    });
+
+    test('Shows and hides borders', async () => {
+      const readMap = () => page.locator('#map').evaluate(async (map) => {
+        // Waits until the map has blended in
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        return map.toDataURL();
+      });
+      const note = page.getByText('Borders don’t stop anyone');
+      const toggle = page.getByLabel('Show borders');
+      assert.strictEqual(await toggle.isChecked(), true);
+      const shown = await readMap();
+      await toggle.click();
+      assert.notStrictEqual(await readMap(), shown);
+      await note.waitFor({ state: 'hidden' });
+      await toggle.click();
+      await note.waitFor();
+    });
+
     test('Pauses to show a person, and keeps them after their death', async () => {
       await page.getByRole('button', { name: 'Restart', exact: true }).click();
       await page.getByRole('button', { name: 'Play', exact: true }).click();

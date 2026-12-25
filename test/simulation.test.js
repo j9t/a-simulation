@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert';
 import { defaults } from '../site/lib/settings.js';
-import { Simulation } from '../site/lib/simulation.js';
+import { HISTORY_MAX, Simulation } from '../site/lib/simulation.js';
 import { run } from './helpers/run.js';
 
 const careNone = { careSelf: 0, careFamily: 0, careRegion: 0, careNation: 0, careContinent: 0, careEveryone: 0 };
@@ -45,6 +45,40 @@ describe('Simulation', () => {
     for (const person of people) {
       assert.strictEqual(cells[person.y * size + person.x], person);
       for (const id of person.ties) assert.ok(ids.has(id));
+    }
+  });
+});
+
+describe('History', () => {
+  test('Stays limited in long runs, without losing events, the start, or recent steps', () => {
+    const steps = HISTORY_MAX + 500;
+    const { history, totals } = run({ births: false, deathAge: false, population: 20, size: 24 }, steps);
+    assert.ok(history.length < HISTORY_MAX);
+    assert.strictEqual(history[0].step, 0);
+    assert.deepStrictEqual(history.slice(-1000).map(({ step }) => step), Array.from({ length: 1000 }, (_, i) => steps - 999 + i));
+    assert.ok(totals.cooperated > 0);
+    for (const [key, sum] of Object.entries(totals)) {
+      const covered = history.reduce((result, entry, i) => result + entry[key] * (i ? entry.step - history[i - 1].step : 1), 0);
+      assert.ok(Math.abs(covered - sum) < 1e-6, key);
+    }
+  });
+});
+
+describe('Borders', () => {
+  test('Lie exactly where belonging changes, for all sizes and divisions', () => {
+    for (const size of [24, 48, 56, 96]) {
+      for (const continents of [1, 2, 3, 4]) {
+        const simulation = new Simulation({ ...defaults, continents, population: 2, size, ties: 0 });
+        const [a, b] = simulation.people;
+        const borders = new Map(simulation.borders().map(({ at, isContinent }) => [at, isContinent]));
+        assert.strictEqual(borders.size, continents * 2 - 1);
+        for (let x = 1; x < size; x++) {
+          Object.assign(a, { homeX: x - 1, homeY: 0 });
+          Object.assign(b, { homeX: x, homeY: 0 });
+          const distance = simulation.distance(a, b);
+          assert.strictEqual(borders.get(x), distance < 4 ? undefined : distance === 5, `Size ${size}, ${continents} continents, column ${x}`);
+        }
+      }
     }
   });
 });

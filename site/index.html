@@ -6,7 +6,7 @@
 		<title>A Simulation (Beta) · What happens to well-being when people share, hoard, and exploit?</title>
 		<meta name="twitter:card" content="summary">
 		<meta property="og:title" content="A Simulation (Beta)">
-		<meta property="og:description" name="description" content="Set how far people care, how much they hoard, and how readily they use each other, and see what that does to their well-being.">
+		<meta property="og:description" name="description" content="Set how much people care, how much they hoard, and how readily they use each other, to see what that does to their well-being.">
 		<meta property="og:url" content="https://j9t.github.io/a-simulation/">
 		<meta property="og:image" content="https://j9t.github.io/a-simulation/logo.png">
 		<link rel="icon" href="./logo.svg" type="image/svg+xml">
@@ -16,7 +16,7 @@
 	<body data-x-data="simulation">
 		<header>
 			<h1>A Simulation <small data-x-text="'Model ' + version + ', Beta'">Beta</small></h1>
-			<p>People need resources, and they can be resources to each other. Decide how far they care, and simulate how well they do.</p>
+			<p>People need resources and can be resources to each other (e.g., through labor). Set the state of the world and how much people care, to simulate how well they do.</p>
 		</header>
 		<main>
 			<section class="world" aria-label="World">
@@ -48,6 +48,12 @@
 						<li class="exploited">Exploited</li>
 						<li class="mutinies">Mutiny</li>
 					</ul>
+					<label><input type="checkbox" role="switch" data-x-model="showBorders"> Show borders</label>
+					<ul class="lines" data-x-show="showBorders" aria-label="Types of borders">
+						<li class="continent">Continent</li>
+						<li class="nation">Nation</li>
+					</ul>
+					<small data-x-show="showBorders">Borders don’t stop anyone. They only define who belongs together, by default by place of birth.</small>
 				</div>
 				<section class="person" aria-labelledby="person">
 					<h2 id="person">One Person</h2>

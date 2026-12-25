@@ -65,6 +65,14 @@ describe('Report', () => {
     for (const [, name] of html.matchAll(/download="([^"]+)"/g)) assert.match(name, /^a-simulation-1-step-60[.-]/);
   });
 
+  test('Tells when older steps are averages, and keeps exact totals', () => {
+    assert.doesNotMatch(report(), /older steps are combined/);
+    const history = world.history.filter(({ step }) => step === 0 || step > 20);
+    const html = createReport({ changes: [], date: new Date(0), image: '', url: '', values: defaults, world: Object.assign(Object.create(world), { history }) });
+    assert.match(html, /older steps are combined/);
+    assert.deepStrictEqual(JSON.parse(decode(html, 'application/json')).totals, JSON.parse(decode(report(), 'application/json')).totals);
+  });
+
   test('Works on its own, without scripts and external files', () => {
     assert.doesNotMatch(report(), /<script|<link|src="(?!data:)|url\(/);
   });

@@ -38,19 +38,35 @@ export const charts = [
     series: [
       { key: 'land', label: 'on the land', color: 'land' },
       { key: 'held', label: 'held by people', color: 'held' },
-      { key: 'limit', label: 'limit of the land', color: 'ink', dashed: true }
+      { key: 'limit', label: 'limit of regrowth', color: 'ink', dashed: true }
     ]
   },
   { title: 'Inequality (Gini index)', max: 100, series: [{ key: 'inequality', label: 'of 100 (0: all have the same)', color: 'ink' }] }
 ];
 
+// The index of the entry that covers a step, as entries of long runs can cover several
+export function findIndex(history, step) {
+  let low = 0;
+  let high = history.length - 1;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (history[middle].step < step) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
 // Averages counts per step over the last few steps, as they jump around too much to read
 export function read(history, index, { key, smooth }) {
   if (!smooth) return history[index][key];
   let sum = 0;
-  const first = Math.max(0, index - SMOOTHING + 1);
-  for (let i = first; i <= index; i++) sum += history[i][key];
-  return sum / (index - first + 1);
+  let covered = 0;
+  for (let i = index; i >= 0 && covered < SMOOTHING; i--) {
+    const steps = Math.min(SMOOTHING - covered, i ? history[i].step - history[i - 1].step : 1);
+    sum += history[i][key] * steps;
+    covered += steps;
+  }
+  return sum / covered;
 }
 
 function roundUp(value) {
@@ -61,15 +77,15 @@ function roundUp(value) {
 
 // Turns a run into lines and scales, for any way of drawing them
 export function plan({ max, series }, history, { bottom, previous, top, width }) {
-  const last = Math.max(50, history.length - 1);
-  const stride = Math.max(1, Math.floor(last / width));
+  const last = Math.max(50, history.at(-1).step);
   const lines = [];
   // The previous run stays visible for comparison, up to where the current one is
   for (const [list, isPrevious] of [[previous, true], [history, false]]) {
     if (!list) continue;
+    const stride = Math.max(1, Math.floor(findIndex(list, last) / width));
     for (const entry of series) {
       const points = [];
-      for (let i = 0; i < list.length && i <= last; i += stride) points.push([i, read(list, i, entry)]);
+      for (let i = 0; i < list.length && list[i].step <= last; i += stride) points.push([list[i].step, read(list, i, entry)]);
       lines.push({ entry, isPrevious, points });
     }
   }

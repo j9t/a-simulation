@@ -21,7 +21,7 @@ const RESULTS = {
   inequality: 'Inequality (Gini index)',
   land: 'Resources on the land',
   held: 'Resources held by people',
-  limit: 'Limit of the land'
+  limit: 'Limit of regrowth'
 };
 
 const TOTALS = {
@@ -117,12 +117,12 @@ export const nameFile = ({ history, settings: { seed } }) => `a-simulation-${see
 
 // `values` are the settings at the start of the run, and `changes` those made since
 export function createReport({ changes, date, image, url, values, world }) {
-  const { deaths, history } = world;
+  const { deaths, history, totals: counts } = world;
   const first = history[0];
   const final = history.at(-1);
   const milestones = findMilestones(history);
   const reaches = world.summarize();
-  const totals = Object.fromEntries(Object.keys(TOTALS).map((key) => [key, history.reduce((sum, entry) => sum + entry[key], 0)]));
+  const totals = Object.fromEntries(Object.keys(TOTALS).map((key) => [key, counts[key]]));
   const labels = Object.fromEntries(settings.map((setting) => [setting.key, setting]));
   const data = {
     version: VERSION,
@@ -150,7 +150,7 @@ export function createReport({ changes, date, image, url, values, world }) {
 <p>${formatNumber(final.step)} steps (${describeTime(final.step)}), exported on ${date.toISOString().slice(0, 10)}. <a href="${escape(url)}">Replay this run from the start (same seed and settings).</a></p>
 <p>This is a thought experiment, not evidence. The defaults are an estimate of the world today.</p>
 <p>Data: <a href="${toDataUrl('text/csv', toCsv(history))}" download="${file}.csv">results per step (CSV)</a>, <a href="${toDataUrl('application/json', JSON.stringify(data))}" download="${file}.json">everything (JSON)</a></p>
-<h2>Milestones</h2>
+${history.length <= final.step ? '<p>As this was a long run, older steps are combined in the data and charts: Counts are averages per step, and all else is as of the last step combined. Milestones are only as precise as that. Totals are exact.</p>\n' : ''}<h2>Milestones</h2>
 ${toTable(['What happened', 'Step', 'Value'], milestones.map(({ label, step, value }) => [label, formatNumber(step), value === undefined ? '' : formatNumber(value)]))}
 <h2>Results</h2>
 ${toTable(['Measure', 'At the start', `At export (step ${formatNumber(final.step)})`], Object.entries(RESULTS).map(([key, label]) => [label, formatNumber(first[key]), formatNumber(final[key])]))}

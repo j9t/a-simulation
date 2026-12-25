@@ -264,6 +264,10 @@ button.secondary:is(:hover, :active) {
 	margin-inline: 0.3125rem;
 }
 
+.lines .continent {
+	--line: #c3cbcf;
+}
+
 .lines .cooperated {
 	--line: #86a9cf;
 }
@@ -282,6 +286,15 @@ button.secondary:is(:hover, :active) {
 
 .lines .mutinies::before {
 	border-block-start-width: 4px;
+}
+
+.lines .nation {
+	--line: #c3cbcf;
+}
+
+.lines .nation::before {
+	border-block-start-style: dashed;
+	border-block-start-width: 1px;
 }
 
 .lines .shared {
