@@ -111,8 +111,8 @@ Contacts are the exception: With one contact every 20 weeks on average, they sta
 | _Need_ | 1 per step | How many resources a person uses up per step. | Estimate |
 | _Gathering_ | 1.5 per step | How many resources a person can collect from their cell per step. | Estimate |
 | _Differences in ability_ | 50% | How much more or less than average individuals can gather. Ability isn’t inherited. | Estimate |
-| _Returns on wealth_ | 2% | How much more people can gather per step, as a share of what they own beyond a reserve. This lets wealth create wealth. | Estimate |
-| _Belongings at the start_ | 60 | How many resources each person begins with. | Estimate |
+| _Returns on wealth_ | 1% | How much more people can gather per step, as a share of what they own beyond a reserve. This lets wealth create wealth. | Roughly calibrated: This is about 5% per year. In 16 advanced economies since 1870, average real returns per year were about 7% for equities, 8% for housing, 2.5% for bonds, and 1% for bills ([Jordà et al., 2017](https://conference.nber.org/conf_papers/f97061/f97061.pdf)). What people can gather isn’t the same as financial returns. |
+| _Belongings at the start_ | 45 | How many resources each person begins with. | Roughly calibrated: This is what an average person can gather in about 6 years. Worldwide, wealth was about six times yearly income in 2025 ([World Inequality Report 2026](https://wir2026.wid.world/?p=13)). That includes wealth that can’t be used up, like land. |
 | _Inequality at the start_ | 95% | How unequally belongings are spread at the start. At 100%, a few people own most. | Calibrated: Chosen so that belongings at the start are spread as in the world (see [“Time and Calibration”](#time-and-calibration)). The richest tenth owned 75%, and the poorer half 2%, in 2025 ([World Inequality Report 2026, through Al Jazeera](https://aljazeera.com/news/2025/12/10/where-in-the-world-are-wealth-and-income-most-unequal)). |
 | _Sensible reserve_ | 5 steps | How many steps’ worth of resources everyone wants to have. People with less are in need, and people with more have a surplus. | Estimate |
 | _Size of a hoard_ | 100 steps | How many more steps’ worth of resources a complete hoarder wants to have. | Estimate |
@@ -150,7 +150,7 @@ Contacts are the exception: With one contact every 20 weeks on average, they sta
 | --- | --- | --- | --- |
 | _People remember being used_ | On | Being used causes resentment toward the person responsible. If off, there’s no resentment, avoidance, or mutiny. | Estimate |
 | _Growth of resentment_ | 25% | How much resentment toward someone grows each time they use a person. | Supported: Resentment about unfair disadvantages predicts attitudes and behavior ([Smith et al., 2012](https://doi.org/10.1177/1088868311430825)). |
-| _Forgiving_ | 1% | How much resentment fades per step. At 0%, people never forgive. | Estimate |
+| _Forgiving_ | 4% | How much resentment fades per step. At 0%, people never forgive. | Estimate |
 | _Avoidance_ | 50% | How likely people are to avoid someone they fully resent. Avoiding someone means not helping, not working with, and not being used by them. | Supported: In experiments, people avoid or leave those who don’t cooperate ([Rand et al., 2011](https://doi.org/10.1073/pnas.1108243108); [Wang et al., 2012](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/w_s_w_PNAS_12.pdf)). |
 | _Mutiny_ | On | People who resent the same person nearby can revolt together. | Supported: Mutinies in the Royal Navy followed from grievances, especially from unexpected ones on top of usual ones ([Hechter et al., 2016](https://soc.washington.edu/research/publications/grievances-and-genesis-rebellion-analysis-mutiny-royal-navy-1740-1820)). The model doesn’t distinguish these. |
 | _Breaking point_ | 40% | The resentment from which people are ready to revolt. | Plausible: Follows a model in which people rebel when grievance outweighs risk by enough ([Epstein, 2002](https://doi.org/10.1073/pnas.092080199)), simplified to grievance only. |
@@ -206,7 +206,7 @@ Contacts are the exception: With one contact every 20 weeks on average, they sta
 
 | Setting | Default | Assumption | Basis |
 | --- | --- | --- | --- |
-| _Mutation (change between generations)_ | 10% | How likely children are to care one level more or less than their parent, and how much their readiness to exploit, and their saving and hoarding, can differ. | Estimate |
+| _Mutation (change between generations)_ | 40% | How likely children are to care one level more or less than their parent, and how much their readiness to exploit, and their saving and hoarding, can differ. | Supported: Parents and children resemble each other in how willing they are to take risks and to trust ([Dohmen et al., 2006](https://www.iza.org/publications/dp/2380/the-intergenerational-transmission-of-risk-and-trust-attitudes)). How much they differ is an estimate. |
 | _People copy others_ | No | Whether people take over how others nearby care, exploit, save, and hoard. | Estimate |
 | _Speed of copying_ | 2% | How likely a person is to copy someone per step. | Estimate |
 
@@ -295,7 +295,7 @@ Well-being:
 
 [Open the simulation](https://j9t.github.io/a-simulation/), pick a starting point under _Settings_, and change what you like. Every setting comes with an explanation.
 
-No starting point is pure: Even in worlds like “Universal Care” or “Everyone for Themselves,” about 1% of people care differently at the start, and _Mutation (change between generations)_ is 1% (instead of 10%), so that children differ less from their parents.
+No starting point is pure: Even in worlds like “Universal Care” or “Everyone for Themselves,” about 1% of people care differently at the start, and _Mutation (change between generations)_ is 1% (instead of 40%), so that children differ less from their parents.
 
 Apart from what a starting point changes, everything is as in the world today. In “Family First,” for example, people are as ready to exploit as today, but care about fewer people. In “Everyone for Themselves,” the assumption is that people also save and hoard more, as no one else provides for them. In “Universal Care,” people care about everyone equally (_Thinning of care_ is 0%), don’t exploit others, and save only for a reserve and children. It begins with today’s inequality, not with that of a world that has always been caring.
 

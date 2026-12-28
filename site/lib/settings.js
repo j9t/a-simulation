@@ -1,5 +1,5 @@
 // Increase when changes to the model or its defaults alter what existing links show
-export const VERSION = 5;
+export const VERSION = 6;
 
 export const reaches = [
   { key: 'careSelf', name: 'No one else' },
@@ -66,8 +66,8 @@ export const settings = [
   number('people', 'need', 'Need', 1, 0.1, 5, 0.1, ' per step', 'How many resources a person uses up per step.'),
   number('people', 'gathering', 'Gathering', 1.5, 0, 20, 0.5, ' per step', 'How many resources a person can collect from their cell per step.'),
   number('people', 'abilityVariation', 'Differences in ability', 50, 0, 100, 1, '%', 'How much more or less than average individuals can gather. Ability isn’t inherited.'),
-  number('people', 'returns', 'Returns on wealth', 2, 0, 10, 0.5, '%', 'How much more people can gather per step, as a share of what they own beyond a reserve. This lets wealth create wealth.'),
-  number('people', 'startStock', 'Belongings at the start', 60, 0, 200, 1, '', 'How many resources each person begins with.', starts),
+  number('people', 'returns', 'Returns on wealth', 1, 0, 10, 0.5, '%', 'How much more people can gather per step, as a share of what they own beyond a reserve. This lets wealth create wealth.'),
+  number('people', 'startStock', 'Belongings at the start', 45, 0, 200, 1, '', 'How many resources each person begins with.', starts),
   number('people', 'startInequality', 'Inequality at the start', 95, 0, 100, 1, '%', 'How unequally belongings are spread at the start. At 100%, a few people own most.', starts),
   number('people', 'reserve', 'Sensible reserve', 5, 1, 50, 1, ' steps', 'How many steps’ worth of resources everyone wants to have. People with less are in need, and people with more have a surplus.'),
   number('people', 'hoardSize', 'Size of a hoard', 100, 0, 500, 10, ' steps', 'How many more steps’ worth of resources a complete hoarder wants to have.'),
@@ -97,7 +97,7 @@ export const settings = [
 
   toggle('consequences', 'remembering', 'People remember being used', true, 'Being used causes resentment toward the person responsible. If off, there’s no resentment, avoidance, or mutiny.'),
   number('consequences', 'resentment', 'Growth of resentment', 25, 0, 100, 1, '%', 'How much resentment toward someone grows each time they use a person.', { requires: 'remembering' }),
-  number('consequences', 'forgiving', 'Forgiving', 1, 0, 50, 0.5, '%', 'How much resentment fades per step. At 0%, people never forgive.', { requires: 'remembering' }),
+  number('consequences', 'forgiving', 'Forgiving', 4, 0, 50, 0.5, '%', 'How much resentment fades per step. At 0%, people never forgive.', { requires: 'remembering' }),
   number('consequences', 'avoidance', 'Avoidance', 50, 0, 100, 1, '%', 'How likely people are to avoid someone they fully resent. Avoiding someone means not helping, not working with, and not being used by them.', { requires: 'remembering' }),
   toggle('consequences', 'mutiny', 'Mutiny', true, 'People who resent the same person nearby can revolt together.', { requires: 'remembering' }),
   number('consequences', 'mutinyAt', 'Breaking point', 40, 1, 100, 1, '%', 'The resentment from which people are ready to revolt.', { requires: 'mutiny' }),
@@ -141,7 +141,7 @@ export const settings = [
   number('life', 'deathRisk', 'Risk of dying', 2, 0, 100, 1, '%', 'How likely exhausted or despairing people at risk are to die per step.'),
   toggle('life', 'inheritance', 'Inheritance', true, 'Belongings go to family and friends in equal parts. If off, or if there’s no one, they return to the land.'),
 
-  number('change', 'mutation', 'Mutation (change between generations)', 10, 0, 100, 1, '%', 'How likely children are to care one level more or less than their parent, and how much their readiness to exploit, and their saving and hoarding, can differ.'),
+  number('change', 'mutation', 'Mutation (change between generations)', 40, 0, 100, 1, '%', 'How likely children are to care one level more or less than their parent, and how much their readiness to exploit, and their saving and hoarding, can differ.'),
   choice('change', 'copying', 'People copy others', 'off', [{ value: 'off', name: 'No' }, { value: 'better', name: 'Yes, people who are better off' }, { value: 'richer', name: 'Yes, richer people' }], 'Whether people take over how others nearby care, exploit, save, and hoard.'),
   number('change', 'copyRate', 'Speed of copying', 2, 0, 100, 1, '%', 'How likely a person is to copy someone per step.', { requires: 'copying' })
 ];
@@ -227,11 +227,12 @@ export function describeValue({ options, type, unit, value: fallback }, value = 
   return `${value}${describeUnit(value, unit)}`;
 }
 
-// Links always include the seed, and otherwise only what differs from the defaults
-export function toHash(values) {
+// Links always include the seed, and otherwise only what differs from the defaults,
+// unless they need to outlast these
+export function toHash(values, { isComplete = false } = {}) {
   const parameters = new URLSearchParams({ v: VERSION, seed: values.seed });
   for (const { key, type, value } of settings) {
-    if (key === 'seed' || values[key] === value) continue;
+    if (key === 'seed' || (!isComplete && values[key] === value)) continue;
     parameters.set(key, type === 'boolean' ? Number(values[key]) : values[key]);
   }
   return parameters.toString();

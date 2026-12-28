@@ -527,9 +527,9 @@ const simulation = () => ({
     }
   },
 
-  createUrl(values) {
+  createUrl(values, options) {
     const url = new URL(window.location.href);
-    url.hash = toHash(values);
+    url.hash = toHash(values, options);
     return url.href;
   },
 
@@ -551,7 +551,7 @@ const simulation = () => ({
     const current = this.showInteractions ? [{ interactions: world.interactions, strength: 1 }] : [];
     drawMap(map, document.getElementById('map').clientWidth, world, { batches: current, selected: selected?.cause ? null : selected, showBorders: this.showBorders, view: this.view });
     const image = map.toDataURL('image/png');
-    const report = createReport({ changes, date: new Date(), image, url: this.createUrl(initial), values: initial, world });
+    const report = createReport({ changes, date: new Date(), image, url: this.createUrl(initial, { isComplete: true }), values: initial, world });
     this.save(report, 'text/html', 'html');
   },
 
