@@ -5,7 +5,7 @@ import assert from 'node:assert';
 import { promisify } from 'node:util';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
-import { VERSION } from '../site/lib/settings.js';
+import { settings, VERSION } from '../site/lib/settings.js';
 
 describe('Build', () => {
   let html;
@@ -209,7 +209,12 @@ describe('Build', () => {
     test('Exports a report of the run', async () => {
       const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download report (HTML)' }).click()]);
       assert.match(download.suggestedFilename(), /^a-simulation-7-step-\d+\.html$/);
-      assert.match(readFileSync(await download.path(), 'utf8'), /<img src="data:image\/png/);
+      const report = readFileSync(await download.path(), 'utf8');
+      assert.match(report, /<img src="data:image\/png/);
+      const replay = report.match(/<a href="([^"]+)">Replay this run/)[1].replaceAll('&#38;', '&');
+      const parameters = new URLSearchParams(new URL(replay).hash.slice(1));
+      for (const { key } of settings) assert.ok(parameters.has(key), key);
+      assert.strictEqual(parameters.get('seed'), '7');
     });
 
     test('Applies a changed setting to the run and the link', async () => {

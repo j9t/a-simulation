@@ -58,6 +58,12 @@ describe('Links', () => {
     assert.strictEqual(toHash({ ...defaults, births: false }), `v=${VERSION}&seed=${defaults.seed}&births=0`);
   });
 
+  test('Contain every setting if complete, so that they don’t depend on defaults', () => {
+    const parameters = new URLSearchParams(toHash(defaults, { isComplete: true }));
+    for (const { key } of settings) assert.ok(parameters.has(key), key);
+    assert.deepStrictEqual(fromHash(parameters.toString()), { values: defaults, version: VERSION });
+  });
+
   test('Ignore unknown, malformed, and out-of-range values', () => {
     const { values } = fromHash('#population=999999&need=abc&births=maybe&copying=nonsense&evil=1&hoarding=');
     assert.deepStrictEqual(values, { ...defaults, population: settings.find(({ key }) => key === 'population').max });

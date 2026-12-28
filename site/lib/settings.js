@@ -227,11 +227,12 @@ export function describeValue({ options, type, unit, value: fallback }, value = 
   return `${value}${describeUnit(value, unit)}`;
 }
 
-// Links always include the seed, and otherwise only what differs from the defaults
-export function toHash(values) {
+// Links always include the seed, and otherwise only what differs from the defaults,
+// unless they need to outlast these
+export function toHash(values, { isComplete = false } = {}) {
   const parameters = new URLSearchParams({ v: VERSION, seed: values.seed });
   for (const { key, type, value } of settings) {
-    if (key === 'seed' || values[key] === value) continue;
+    if (key === 'seed' || (!isComplete && values[key] === value)) continue;
     parameters.set(key, type === 'boolean' ? Number(values[key]) : values[key]);
   }
   return parameters.toString();
