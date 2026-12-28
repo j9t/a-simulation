@@ -41,7 +41,7 @@ This section aims to list every assumption: those you can change, and those buil
 
 ### Time and Calibration
 
-**One step stands for about 10 weeks,** and five steps for about a year. People hence live for 74 years on average, become adults at 16, can have children until 45, consider about a year of supplies a sensible reserve, and don’t survive a step without any food. The limit up to which land regrows rises by about 1% every 4 years.
+**A step stands for about 10 weeks,** and five steps for about a year. People hence live for 74 years on average, become adults at 16, can have children until 45, consider about a year of supplies a sensible reserve, and don’t survive a step without any food. The limit up to which land regrows rises by about 1% every 4 years.
 
 **The defaults are an estimate of the world today.** For belongings at the start, there are figures to compare with:
 
