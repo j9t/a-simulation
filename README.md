@@ -1,6 +1,6 @@
 # A Simulation (Beta)
 
-[![Test status](https://github.com/j9t/a-simulation/workflows/Tests/badge.svg)](https://github.com/j9t/a-simulation/actions) <!-- [![GitHub Sponsors](https://badgen.net/static/Support/Open%20Source/cyan)](https://github.com/sponsors/j9t) --> [![Releases limited in December—consider supporting the maintainer](https://badgen.net/static/Releases%20limited%20in%20December/Maintainer%20is%20underfunded/red)](https://github.com/sponsors/j9t)
+[![Test status](https://github.com/j9t/a-simulation/workflows/Tests/badge.svg)](https://github.com/j9t/a-simulation/actions) [![GitHub Sponsors](https://badgen.net/static/Support/Open%20Source/cyan)](https://github.com/sponsors/j9t) <!-- [![Releases limited in December—consider supporting the maintainer](https://badgen.net/static/Releases%20limited%20in%20December/Maintainer%20is%20underfunded/red)](https://github.com/sponsors/j9t) -->
 
 [**A Simulation**](https://j9t.github.io/a-simulation/) is a sociological–philosophical sandbox about well-being. People on a grid need resources, and they can be resources to each other. The simulation allows deciding how much they care, how much they hoard, and how readily they use others, to test what that does to their well-being.
 
